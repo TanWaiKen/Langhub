@@ -8,8 +8,6 @@ import {
   Search, 
   ChevronDown, 
   Star, 
-  Settings, 
-  UserCircle,
   Briefcase,
   Home,
   Library,
@@ -66,22 +64,8 @@ export default function Tutors() {
       <Sidebar />
 
       {/* TopNavBar */}
-      <header className="fixed top-0 right-0 w-[calc(100%-16rem)] h-16 bg-surface/80 backdrop-blur-md border-b border-outline-variant/10 shadow-sm flex justify-between items-center px-10 gap-6 z-40">
+      <header className="fixed top-0 right-0 w-[calc(100%-16rem)] h-16 bg-surface/80 backdrop-blur-md border-b border-outline-variant/10 shadow-sm flex items-center px-10 gap-6 z-40">
         <DashboardNavbarLinks />
-        <div className="flex items-center gap-4">
-          <div className="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center overflow-hidden">
-            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuB1TxPSerr2I853FCVdTUB-mb8WhUGUkO-Jz_2Wps95TrgWSa9JvZXqPn_rRSi8Xq8jLAeADjcI4mTNEqJyvK8PjNQYfkLcVwCFn57MWqhsxugy1AMVSjLytqwiN5ZEaz-id9j52L3Bo7GlfiW0ntV_oaUqVn1ky6Npg5IPxhOtElsqUw7yKXDnYtxTKvdRDtTxBC8khbi4K1wdJNOJD22aORMBx8UMHfTx6J05auEi911ozGOx-JZhif6mt5tI4_lOQ8ZENXBPrn51" alt="Profile" className="w-full h-full object-cover" />
-          </div>
-          <h1 className="font-headline text-xl font-bold text-primary">LangHub Connect</h1>
-        </div>
-        <div className="flex items-center gap-6">
-          <button className="text-on-surface-variant hover:text-primary transition-colors">
-            <Settings size={20} />
-          </button>
-          <div className="flex items-center gap-3 border-l border-outline-variant/30 pl-6">
-            <UserCircle size={24} className="text-on-surface-variant hover:text-secondary cursor-pointer" />
-          </div>
-        </div>
       </header>
 
       {/* Main Content */}

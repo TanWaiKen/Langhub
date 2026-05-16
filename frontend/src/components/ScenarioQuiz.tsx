@@ -6,10 +6,6 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { 
-  ChevronRight, 
-  Star, 
-  Eye, 
-  UserCircle,
   MapPin,
   Mic,
   CheckCircle2,
@@ -45,26 +41,8 @@ export default function ScenarioQuiz() {
       <Sidebar />
 
       {/* TopNavBar */}
-      <header className="fixed top-0 right-0 w-[calc(100%-16rem)] h-20 bg-surface/80 backdrop-blur-xl border-b border-outline-variant/10 flex justify-between items-center px-10 z-40">
-        <div className="flex items-center gap-2 text-on-surface-variant">
-          <Link to="/scenario" className="text-xs font-medium opacity-60 hover:opacity-100 transition-opacity">Scenarios</Link>
-          <ChevronRight size={12} />
-          <span className="text-xs font-semibold text-on-surface">Interactive Quiz</span>
-        </div>
+      <header className="fixed top-0 right-0 w-[calc(100%-16rem)] h-20 bg-surface/80 backdrop-blur-xl border-b border-outline-variant/10 flex items-center px-10 z-40">
         <DashboardNavbarLinks />
-        <div className="flex items-center gap-4">
-          <div className="flex items-center bg-surface-container rounded-full px-3 py-1 border border-outline-variant/20">
-            <Star size={16} className="text-secondary fill-secondary mr-1.5" />
-            <span className="text-xs font-bold text-on-surface">2,450 XP</span>
-          </div>
-          <button className="bg-primary-container text-on-primary-container px-4 py-1.5 rounded-full font-bold text-xs hover:brightness-110 transition-all shadow-md shadow-primary-container/10 flex items-center gap-2">
-            <Eye size={14} />
-            Focus Mode
-          </button>
-          <div className="h-8 w-8 rounded-full bg-surface-container-high border border-outline-variant/20 flex items-center justify-center cursor-pointer hover:border-primary/50 transition-colors">
-            <UserCircle size={20} className="text-on-surface-variant" />
-          </div>
-        </div>
       </header>
 
       {/* Main Content */}

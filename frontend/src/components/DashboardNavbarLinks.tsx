@@ -7,13 +7,12 @@ import { Link, useLocation } from 'react-router-dom';
 
 export default function DashboardNavbarLinks() {
   const location = useLocation();
-  
+
   const links = [
     { name: 'Dashboard', path: '/dashboard' },
-    { name: 'Scenario Learning', path: '/scenario' },
+    { name: 'Heritage', path: '/heritage' },
     { name: 'Culture Hub', path: '/culture' },
     { name: 'Tutors', path: '/tutors' },
-    { name: 'Heritage', path: '/onboarding' },
   ];
 
   return (

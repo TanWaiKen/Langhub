@@ -37,6 +37,27 @@ const mockVideos: { [key: string]: DialectVideos } = {
         embed_url: 'https://www.youtube.com/embed/4OqXWzekVw4',
         thumbnail: 'https://i.ytimg.com/vi/4OqXWzekVw4/hqdefault.jpg',
         channel_title: 'GEMblog',
+      },
+      {
+        id: '3',
+        title: '任賢齊 Richie Jen【心太軟 Too softhearted】Official Music Video(4K)',
+        embed_url: 'https://www.youtube.com/embed/ZSWeurc1yMw',
+        thumbnail: 'https://i.ytimg.com/vi/ZSWeurc1yMw/hqdefault.jpg',
+        channel_title: '澳石唱片 ROCK RECORDS',
+      },
+      {
+        id: '4',
+        title: '黃明志 Ft. 陳芳語【玻璃心】(Official Music Video)',
+        embed_url: 'https://www.youtube.com/embed/-Rp7UPbhErE',
+        thumbnail: 'https://i.ytimg.com/vi/-Rp7UPbhErE/hqdefault.jpg',
+        channel_title: 'Namewee',
+      },
+      {
+        id: '5',
+        title: '周華健 Wakin Chau【朋友 Friends】Official Music Video',
+        embed_url: 'https://www.youtube.com/embed/6lbPgfKK7m4',
+        thumbnail: 'https://i.ytimg.com/vi/6lbPgfKK7m4/hqdefault.jpg',
+        channel_title: '澳石唱片 ROCK RECORDS',
       }
     ],
     shorts: [
@@ -53,6 +74,20 @@ const mockVideos: { [key: string]: DialectVideos } = {
         embed_url: 'https://www.youtube.com/embed/QbNAK1mxZsc',
         thumbnail: 'https://i.ytimg.com/vi/QbNAK1mxZsc/hqdefault.jpg',
         channel_title: 'Jimmy O Yang',
+      },
+      {
+        id: 'short3',
+        title: 'Cantonese is so easy to learn',
+        embed_url: 'https://www.youtube.com/embed/syS9RMV2S0M',
+        thumbnail: 'https://i.ytimg.com/vi/syS9RMV2S0M/hqdefault.jpg',
+        channel_title: 'Canto to Mando',
+      },
+      {
+        id: 'short4',
+        title: '#short 黃子韋金句|What\'s generation gap?|Learn Cantonese Through TV drama',
+        embed_url: 'https://www.youtube.com/embed/-tFbjEpJYHw',
+        thumbnail: 'https://i.ytimg.com/vi/-tFbjEpJYHw/hqdefault.jpg',
+        channel_title: 'Dope Chinese with Gloria',
       }
     ],
     documentaries: []

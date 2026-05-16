@@ -6,8 +6,6 @@
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   LayoutDashboard, 
-  Flame, 
-  Eye, 
   Play, 
   Mic, 
   Music,
@@ -21,6 +19,7 @@ import {
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import Sidebar from './Sidebar';
+import DashboardNavbarLinks from './DashboardNavbarLinks';
 import type { DialectVideos, VideoItem } from '../services/videoService';
 import { fetchVideos } from '../services/videoService';
 
@@ -157,31 +156,8 @@ export default function Dashboard() {
       </AnimatePresence>
 
       {/* TopAppBar */}
-      <header className="flex justify-between items-center px-10 h-20 ml-64 w-[calc(100%-16rem)] sticky top-0 z-40 bg-surface/80 backdrop-blur-md border-b border-outline-variant/10">
-        <h2 className="font-headline text-3xl text-primary">Welcome back, Chen Wei!</h2>
-        <div className="flex items-center gap-8">
-          <div className="flex items-center gap-6">
-            <select 
-              value={selectedDialect} 
-              onChange={(e) => setSelectedDialect(e.target.value)}
-              className="px-3 py-2 rounded-lg bg-surface-container text-on-surface border border-outline-variant/30 hover:border-primary/50 transition-colors font-bold text-sm cursor-pointer focus:outline-none focus:border-primary"
-            >
-              <option value="hokkien">Hokkien</option>
-              <option value="cantonese">Cantonese</option>
-            </select>
-            <div className="flex items-center gap-2">
-              <Flame className="text-secondary fill-secondary" size={24} />
-              <span className="font-bold text-lg">12 Day Streak</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Eye className="text-tertiary" size={24} />
-              <span className="font-bold text-lg">2,450 XP</span>
-            </div>
-          </div>
-          <div className="h-10 w-10 rounded-full overflow-hidden border-2 border-primary-container scale-95 active:scale-90 transition-transform cursor-pointer">
-            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuC3OCQy2RRdONWTs3zzEK1fWICePfNIVOKfUjREyf7VcmkTRzz8GcpGf24eM09F3cundEqUHlV3X2pC9wllcBaT2c4Zpakd-nFOvEgYO6m0Cyvy7bDewDX-gWEVw0_jv9vP6T2645PmWJzsczmyxBv7VdsNpfVPyybBzWPH3ubbpHV9v06TH1Pujobl8lznXlty8InPuhpdXVrkRwQX0QfapvwNmAok2d1M6iVxTtGtfYXk1lTbSxVt4gzHUSdrYDxJj9qfASfWkkjh" alt="Profile" className="w-full h-full object-cover" />
-          </div>
-        </div>
+      <header className="flex items-center px-10 h-20 ml-64 w-[calc(100%-16rem)] sticky top-0 z-40 bg-surface/80 backdrop-blur-md border-b border-outline-variant/10">
+        <DashboardNavbarLinks />
       </header>
 
       {/* Main Content */}
@@ -209,7 +185,7 @@ export default function Dashboard() {
               <h1 className="font-headline text-5xl md:text-6xl mb-6 text-white leading-tight italic">Learn Your <span className="not-italic">Heritage</span></h1>
               <p className="text-lg text-on-surface-variant mb-10 max-w-lg font-body">Connect with your roots through AI-powered dialect preservation and cultural immersion. Explore the nuances of Hokkien, Cantonese, and Hakka.</p>
               <div className="flex items-center gap-4">
-                <Link to="/onboarding" className="bg-primary-container text-on-primary-container px-10 py-4 rounded-xl font-bold hover:shadow-[0_0_20px_rgba(226,114,91,0.4)] transition-all">Explore Dialects</Link>
+                <Link to="/culture" className="bg-primary-container text-on-primary-container px-10 py-4 rounded-xl font-bold hover:shadow-[0_0_20px_rgba(226,114,91,0.4)] transition-all">Explore Dialects</Link>
                 <button className="glass-panel text-on-surface px-10 py-4 rounded-xl font-bold hover:bg-white/10 transition-all border border-white/20">Learn More</button>
               </div>
             </div>

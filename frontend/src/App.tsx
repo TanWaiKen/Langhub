@@ -20,6 +20,7 @@ import Tutors from './components/Tutors';
 import ScenarioQuiz from './components/ScenarioQuiz';
 import ScenarioSetup from './components/ScenarioSetup';
 import Dashboard from './components/Dashboard';
+import Streak from './components/Streak';
 
 /**
  * Landing Page Component
@@ -70,6 +71,7 @@ export default function App() {
           <Route path="/scenario/quiz" element={<ScenarioQuiz />} />
           <Route path="/culture" element={<CultureHub />} />
           <Route path="/tutors" element={<Tutors />} />
+          <Route path="/streak" element={<Streak />} />
 
           {/* Fallback to landing page for undefined routes */}
           <Route path="*" element={<LandingPage />} />

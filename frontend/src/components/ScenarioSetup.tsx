@@ -125,6 +125,25 @@ export default function ScenarioSetup() {
       }
 
       if (response.result) {
+        // Check if the API returned a refusal/error message instead of actual scenario content
+        const refusalPatterns = [
+          'cannot answer',
+          'can\'t answer',
+          'unable to generate',
+          'sorry',
+          'i cannot',
+          'i can\'t',
+          'not able to',
+        ];
+        const resultLower = response.result.toLowerCase();
+        const isRefusal = refusalPatterns.some((p) => resultLower.startsWith(p) || (resultLower.length < 200 && resultLower.includes(p)));
+
+        if (isRefusal) {
+          setError(response.result);
+          setLoading(false);
+          return;
+        }
+
         sessionStorage.setItem('langhub-generated-scenario', response.result);
         sessionStorage.setItem('langhub-generated-dialect', dialect);
         sessionStorage.setItem(
@@ -340,10 +359,24 @@ export default function ScenarioSetup() {
                     />
                   </div>
 
-                  {/* Error */}
+                  {/* Error Modal */}
                   {error && (
-                    <div className="mb-6 bg-red-500/10 border border-red-500/30 text-red-400 rounded-xl px-5 py-3 text-sm">
-                      {error}
+                    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setError(null)}>
+                      <div className="bg-surface-container border border-outline-variant/30 rounded-2xl p-8 max-w-md w-full shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center gap-3 mb-4">
+                          <div className="w-10 h-10 rounded-full bg-red-500/10 flex items-center justify-center">
+                            <span className="material-symbols-outlined text-red-400">error</span>
+                          </div>
+                          <h3 className="text-[20px] leading-[28px] font-semibold text-on-surface">Generation Failed</h3>
+                        </div>
+                        <p className="text-on-surface-variant text-sm leading-relaxed mb-6">{error}</p>
+                        <button
+                          onClick={() => setError(null)}
+                          className="w-full py-3 bg-primary-container text-on-primary-container rounded-xl font-bold text-sm hover:brightness-110 active:scale-[0.98] transition-all"
+                        >
+                          Try Again
+                        </button>
+                      </div>
                     </div>
                   )}
 

@@ -1,0 +1,10 @@
+{
+    "dialect": "Cantonese",
+    "skill_level": "Beginner",
+    "preferred_language": "English",
+    "learning_support": "Standard Learning",
+    "learning_focus": "Kopitiam",
+    "reference_documents": "",
+    "max_tokens": 2048,
+    "temperature": 0.7
+}

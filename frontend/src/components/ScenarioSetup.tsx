@@ -132,6 +132,15 @@ export default function ScenarioSetup() {
           `${DIALECTS.find((d) => d.value === dialect)?.label || dialect} - ${learningFocus}`
         );
 
+        // Store setup fields for quiz generation
+        sessionStorage.setItem('langhub-quiz-context', JSON.stringify({
+          dialect,
+          skill_level: skillLevel,
+          preferred_language: preferredLanguage,
+          learning_support: learningSupport,
+          learning_focus: learningFocus,
+        }));
+
         const parsed = parseScenarioMarkdown(response.result);
         storeScenarioData(parsed);
 

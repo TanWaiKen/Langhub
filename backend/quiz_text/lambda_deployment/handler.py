@@ -34,7 +34,6 @@ from config.settings import (
     SUPPORTED_DIALECTS,
     SUPPORTED_SKILL_LEVELS,
     SUPPORTED_LANGUAGES,
-    SUPPORTED_LEARNING_FOCUS,
     MAX_TOKENS,
     TEMPERATURE,
     NUM_QUESTIONS,
@@ -101,8 +100,6 @@ def _validate(params: dict) -> str | None:
         return f"Unsupported skill_level '{skill_level}'. Choose from: {SUPPORTED_SKILL_LEVELS}"
     if preferred_language not in SUPPORTED_LANGUAGES:
         return f"Unsupported preferred_language '{preferred_language}'. Choose from: {SUPPORTED_LANGUAGES}"
-    if learning_focus not in SUPPORTED_LEARNING_FOCUS:
-        return f"Unsupported learning_focus '{learning_focus}'. Choose from: {SUPPORTED_LEARNING_FOCUS}"
 
     num_questions = params.get("num_questions", NUM_QUESTIONS)
     max_tokens    = params.get("max_tokens", MAX_TOKENS)

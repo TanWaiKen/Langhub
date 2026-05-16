@@ -29,13 +29,4 @@ SUPPORTED_LEARNING_SUPPORT = [
     "Auditory Learning Preference",
     "Step by Step Processing",
 ]
-SUPPORTED_LEARNING_FOCUS = [
-    "Kopitiam",
-    "Market / Wet Market",
-    "Family Gathering",
-    "Workplace",
-    "School",
-    "Medical Clinic",
-    "Public Transport",
-    "Night Market (Pasar Malam)",
-]
+# learning_focus accepts any free-form string from the user — no validation list

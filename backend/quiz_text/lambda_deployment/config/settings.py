@@ -19,13 +19,4 @@ NUM_QUESTIONS = int(os.getenv("NUM_QUESTIONS", "3"))
 SUPPORTED_DIALECTS = ["Cantonese", "Hokkien", "Hakka", "Teochew", "Mandarin"]
 SUPPORTED_SKILL_LEVELS = ["Beginner", "Intermediate", "Advanced"]
 SUPPORTED_LANGUAGES = ["English", "Chinese", "Bilingual"]
-SUPPORTED_LEARNING_FOCUS = [
-    "Kopitiam",
-    "Market / Wet Market",
-    "Family Gathering",
-    "Workplace",
-    "School",
-    "Medical Clinic",
-    "Public Transport",
-    "Night Market (Pasar Malam)",
-]
+# learning_focus accepts any free-form string from the user — no validation list

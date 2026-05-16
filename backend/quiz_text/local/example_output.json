@@ -1,0 +1,56 @@
+[
+  {
+    "id": 1,
+    "scenario_description": "You have just sat down at a busy kopitiam and want to order a coffee. The auntie behind the counter is wiping down the surface and hasn't noticed you yet. You need to get her attention politely.",
+    "question": "How would you respond appropriately in Cantonese?",
+    "options": {
+      "A": {
+        "phrase": "唔該！我要一杯咖啡。(m̀h-gōi! ngóh yiu yāt būi gā-fē.)",
+        "translation": "Excuse me! I'd like one coffee.",
+        "tone": "Polite and practical — the standard way to get attention and place an order",
+        "appropriateness": "CORRECT"
+      },
+      "B": {
+        "phrase": "喂！咖啡！(wai! gā-fē!)",
+        "translation": "Hey! Coffee!",
+        "tone": "Abrupt and rude — shouting without a greeting is considered disrespectful",
+        "appropriateness": "INCORRECT"
+      },
+      "C": {
+        "phrase": "對唔住，你好，我想要咖啡，可以嗎？(deui-m̀h-jyuh, néih hóu, ngóh séung yiu gā-fē, hó-yíh ma?)",
+        "translation": "I'm sorry, hello, I would like a coffee, is that okay?",
+        "tone": "Overly formal and hesitant — sounds unnatural in a casual kopitiam setting",
+        "appropriateness": "INCORRECT"
+      }
+    },
+    "correct_answer": "A",
+    "explanation": "Option A uses 唔該 (m̀h-gōi), the essential Cantonese phrase for getting attention and expressing thanks for a service. In a kopitiam, calling out 唔該 loudly is completely normal and expected — it is not rude. Option B (喂) is too abrupt and skips the social courtesy entirely. Option C is grammatically correct but far too formal and hesitant for the relaxed kopitiam environment, and would sound awkward to locals."
+  },
+  {
+    "id": 2,
+    "scenario_description": "The server brings your coffee and asks if you want it hot or cold. You prefer iced coffee but want less sugar and no ice cubes — just the cold version. You need to customise your order.",
+    "question": "How would you respond appropriately in Cantonese?",
+    "options": {
+      "A": {
+        "phrase": "熱嘅。(yiht ge.)",
+        "translation": "Hot one.",
+        "tone": "Direct but incorrect for the situation — you wanted cold",
+        "appropriateness": "INCORRECT"
+      },
+      "B": {
+        "phrase": "凍嘅，少甜，走冰。(dung ge, síu tìhm, jáu bīng.)",
+        "translation": "Cold one, less sweet, no ice.",
+        "tone": "Casual and efficient — the natural way to customise a drink order",
+        "appropriateness": "CORRECT"
+      },
+      "C": {
+        "phrase": "我唔知。(ngóh m̀h-jī.)",
+        "translation": "I don't know.",
+        "tone": "Uncertain and unhelpful — does not communicate your preference",
+        "appropriateness": "INCORRECT"
+      }
+    },
+    "correct_answer": "B",
+    "explanation": "Option B combines three key customisation phrases: 凍嘅 (cold), 少甜 (less sweet), and 走冰 (no ice). This is exactly how locals order in a kopitiam — stacking modifiers efficiently. Option A is wrong because you wanted cold, not hot. Option C (I don't know) fails to communicate any preference and would confuse the server."
+  }
+]

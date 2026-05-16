@@ -1,0 +1,83 @@
+[
+  {
+    "id": 1,
+    "scenario_description": "You enter a kopitiam and want to get the attention of the server to order your drink.",
+    "question": "How would you respond appropriately in Cantonese?",
+    "options": {
+      "A": {
+        "phrase": "唔該 (m̀h-gōi)",
+        "translation": "Excuse me / Thank you (for a service)",
+        "tone": "Polite and practical",
+        "appropriateness": "CORRECT"
+      },
+      "B": {
+        "phrase": "我要 (ngóh yiu)",
+        "translation": "I want",
+        "tone": "Direct and informal",
+        "appropriateness": "INCORRECT"
+      },
+      "C": {
+        "phrase": "呢度食定走？ (nī douh sihk dihng jáu?)",
+        "translation": "Eat here or takeaway?",
+        "tone": "Inquiring and direct",
+        "appropriateness": "INCORRECT"
+      }
+    },
+    "correct_answer": "A",
+    "explanation": "Using '唔該 (m̀h-gōi)' is the most appropriate way to get attention in a noisy kopitiam. It is polite and practical, fitting the cultural norm of calling out to get service."
+  },
+  {
+    "id": 2,
+    "scenario_description": "You want to order a specific type of coffee with customizations.",
+    "question": "How would you respond appropriately in Cantonese?",
+    "options": {
+      "A": {
+        "phrase": "我要一杯咖啡，少甜，走冰 (ngóh yiu yāt būi gā-fē, síu tìhm, jáu bīng)",
+        "translation": "I want one cup of coffee, less sweet, no ice",
+        "tone": "Direct and specific",
+        "appropriateness": "CORRECT"
+      },
+      "B": {
+        "phrase": "熱嘅定凍嘅？ (yiht ge dihng dung ge?)",
+        "translation": "Hot or cold?",
+        "tone": "Inquiring and direct",
+        "appropriateness": "INCORRECT"
+      },
+      "C": {
+        "phrase": "唔要辣 (m̀h yiu laaht)",
+        "translation": "No spicy / I don't want it spicy",
+        "tone": "Direct and specific",
+        "appropriateness": "INCORRECT"
+      }
+    },
+    "correct_answer": "A",
+    "explanation": "The phrase '我要一杯咖啡，少甜，走冰 (ngóh yiu yāt būi gā-fē, síu tìhm, jáu bīng)' is direct and specific, making it the best choice for ordering a customized coffee. The other options are either questions or unrelated to the current order."
+  },
+  {
+    "id": 3,
+    "scenario_description": "You want to ask about the price of your ordered drink.",
+    "question": "How would you respond appropriately in Cantonese?",
+    "options": {
+      "A": {
+        "phrase": "唔該 (m̀h-gōi)",
+        "translation": "Excuse me / Thank you (for a service)",
+        "tone": "Polite and practical",
+        "appropriateness": "INCORRECT"
+      },
+      "B": {
+        "phrase": "幾多錢？ (géi dō chín?)",
+        "translation": "How much does it cost?",
+        "tone": "Direct and inquiring",
+        "appropriateness": "CORRECT"
+      },
+      "C": {
+        "phrase": "加多一個 (gā dō yāt go)",
+        "translation": "Add one more",
+        "tone": "Direct and requesting",
+        "appropriateness": "INCORRECT"
+      }
+    },
+    "correct_answer": "B",
+    "explanation": "Asking '幾多錢？ (géi dō chín?)' is the most appropriate way to inquire about the price, as it is direct and to the point. The other options do not fit the context of asking about cost."
+  }
+]

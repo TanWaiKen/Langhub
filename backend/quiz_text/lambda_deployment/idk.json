@@ -1,0 +1,11 @@
+{
+    "scenario_text": "### Scene Description\n\nImagine stepping into a vibrant kopitiam, a traditional Malaysian coffee shop. The air is filled with the rich aroma of freshly brewed coffee and the chatter of patrons enjoying their morning meal.\n\n### Key Vocabulary\n\n1. **唔該 (m̀h-gōi)** - Excuse me / Thank you\n2. **我要 (ngóh yiu)** - I want\n3. **少甜 (síu tìhm)** - Less sweet\n4. **走冰 (jáu bīng)** - No ice\n5. **幾多錢 (géi dō chín)** - How much?\n\n### Cultural Notes\n\nThe kopitiam is a social hub. Calling out 唔該 loudly is normal and expected.\n\n### Particle Explanation\n\n啦 (laa) - softens commands. 㗎 (gaa) - asserts a fact confidently.",
+    "dialect": "Cantonese",
+    "skill_level": "Beginner",
+    "preferred_language": "English",
+    "learning_focus": "Kopitiam",
+    "num_questions": 3,
+    "reference_documents": "",
+    "max_tokens": 4096,
+    "temperature": 0.5
+}

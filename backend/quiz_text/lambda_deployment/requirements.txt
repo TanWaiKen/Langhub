@@ -1,1 +1,2 @@
-python-dotenv==1.0.1
+# boto3 is pre-installed in the Lambda Python runtime — no need to bundle it.
+# Add any additional third-party dependencies here if needed in the future.

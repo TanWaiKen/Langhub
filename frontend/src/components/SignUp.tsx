@@ -145,7 +145,7 @@ export default function SignUp() {
 
             {/* CTA Button */}
             <button 
-              onClick={() => navigate('/dashboard')}
+              onClick={() => navigate('/onboarding')}
               className="w-full bg-primary-container text-on-primary-container font-bold py-4 rounded-lg flex items-center justify-center gap-2 hover:brightness-110 active:scale-[0.98] transition-all duration-200 shadow-lg shadow-primary-container/20 group" 
               type="button"
             >

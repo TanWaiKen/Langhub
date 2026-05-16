@@ -6,7 +6,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { 
   LayoutDashboard, 
-  BookOpen, 
   BookMarked,
   Library,
   GraduationCap
@@ -17,10 +16,9 @@ export default function Sidebar() {
 
   const navItems = [
     { icon: <LayoutDashboard size={20} />, label: "Dashboard", to: "/dashboard" },
-    { icon: <BookOpen size={20} />, label: "Scenario Learning", to: "/scenario" },
+    { icon: <BookMarked size={20} />, label: "Heritage", to: "/heritage" },
     { icon: <Library size={20} />, label: "Culture Hub", to: "/culture" },
     { icon: <GraduationCap size={20} />, label: "Tutors", to: "/tutors" },
-    { icon: <BookMarked size={20} />, label: "Heritage", to: "/onboarding" },
   ];
 
   return (

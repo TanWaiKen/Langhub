@@ -6,7 +6,6 @@
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Eye, 
-  UserCircle, 
   PlayCircle, 
   ArrowRight, 
   CheckCircle2, 
@@ -14,7 +13,6 @@ import {
   Download, 
   ExternalLink,
   X,
-  Settings,
   BookOpen,
   Home,
   Library,
@@ -123,30 +121,8 @@ export default function CultureHub() {
       </AnimatePresence>
 
       {/* TopNavBar */}
-      <header className="fixed top-0 right-0 w-[calc(100%-16rem)] h-16 bg-surface/80 backdrop-blur-md border-b border-outline-variant/10 shadow-sm flex justify-between items-center px-10 z-40">
+      <header className="fixed top-0 right-0 w-[calc(100%-16rem)] h-16 bg-surface/80 backdrop-blur-md border-b border-outline-variant/10 shadow-sm flex items-center px-10 z-40">
         <DashboardNavbarLinks />
-        <div className="flex items-center gap-4">
-          <div className="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center overflow-hidden">
-            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBtCzHVcxkhNQ7RBhA03MSroRcd2NLh0pbN93gz9uPKip_DP1He7Q5NQeaAKYB-zvpTN390TRnRz_aWRoQeczqH6tL-0uyJZaXmIhqS_Ui91BNoi3CX27ZJzUNi6YY0lAwCAI5JUT9L5ZZwKwxQPiNRSRUPeMYau788bPCyObpVFY4h0ooFU1KyQgKqtdVuRUBo0AStQIORXD_SVPoKVi7_j1jHtqszojYKhdZdUB_Mp2OFVc-XVJMXUPV5c4A1wn75sKD-1vXCArLR" alt="Profile" className="w-full h-full object-cover" />
-          </div>
-          <h1 className="font-headline text-xl font-bold text-primary">LangHub Culture</h1>
-        </div>
-        <div className="flex items-center gap-6">
-          <select 
-            value={selectedDialect} 
-            onChange={(e) => setSelectedDialect(e.target.value)}
-            className="px-3 py-2 rounded-lg bg-surface-container text-on-surface border border-outline-variant/30 hover:border-primary/50 transition-colors font-bold text-sm cursor-pointer focus:outline-none focus:border-primary"
-          >
-            <option value="hokkien">Hokkien</option>
-            <option value="cantonese">Cantonese</option>
-          </select>
-          <button className="text-on-surface-variant hover:text-primary transition-colors">
-            <Settings size={20} />
-          </button>
-          <div className="flex items-center gap-3 border-l border-outline-variant/30 pl-6">
-            <UserCircle size={24} className="text-on-surface-variant hover:text-secondary cursor-pointer" />
-          </div>
-        </div>
       </header>
 
       {/* Main Content Canvas */}

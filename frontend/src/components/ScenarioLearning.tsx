@@ -4,9 +4,8 @@
  */
 
 import { motion } from 'motion/react';
+import { useState, useEffect } from 'react';
 import { 
-  Eye, 
-  UserCircle, 
   Maximize2, 
   Download, 
   RefreshCcw, 
@@ -21,27 +20,49 @@ import {
   History
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { getStoredScenarioData, type ScenarioData } from '../services/scenarioParserService';
 import DashboardNavbarLinks from './DashboardNavbarLinks';
 import Sidebar from './Sidebar';
+import { MarkdownRenderer } from './MarkdownRenderer';
 
 export default function ScenarioLearning() {
+  const [scenarioMarkdown, setScenarioMarkdown] = useState<string | null>(null);
+  const [scenarioData, setScenarioData] = useState<ScenarioData | null>(null);
+  const [generatedDialect, setGeneratedDialect] = useState<string>('Malaysian Heritage Series');
+  const [generatedTitle, setGeneratedTitle] = useState<string>('Ordering at the Kopitiam');
+
+  // If a scenario was generated on the Onboarding page, load it
+  useEffect(() => {
+    try {
+      const gen = sessionStorage.getItem('langhub-generated-scenario');
+      if (gen) {
+        setScenarioMarkdown(gen);
+        sessionStorage.removeItem('langhub-generated-scenario');
+      }
+      const dialect = sessionStorage.getItem('langhub-generated-dialect');
+      if (dialect) {
+        setGeneratedDialect(dialect);
+        sessionStorage.removeItem('langhub-generated-dialect');
+      }
+      const title = sessionStorage.getItem('langhub-generated-scenario-title');
+      if (title) {
+        setGeneratedTitle(title);
+        sessionStorage.removeItem('langhub-generated-scenario-title');
+      }
+      // Load parsed scenario data
+      const stored = getStoredScenarioData();
+      if (stored) {
+        setScenarioData(stored);
+      }
+    } catch (e) {}
+  }, []);
   return (
     <div className="min-h-screen bg-background text-on-surface font-body selection:bg-primary/30 relative">
       <Sidebar />
 
       {/* TopNavBar */}
-      <header className="fixed top-0 right-0 w-[calc(100%-16rem)] h-16 bg-surface/80 backdrop-blur-md border-b border-outline-variant/10 shadow-sm flex justify-between items-center px-10 z-40">
+      <header className="fixed top-0 right-0 w-[calc(100%-16rem)] h-16 bg-surface/80 backdrop-blur-md border-b border-outline-variant/10 shadow-sm flex items-center px-10 z-40">
         <DashboardNavbarLinks />
-        <div className="flex items-center gap-6">
-          <button className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-container/20 border border-primary/30 text-primary hover:bg-primary-container/30 transition-all">
-            <Eye size={18} />
-            <span className="text-[10px] font-bold uppercase tracking-widest">Focus Mode</span>
-          </button>
-          <button className="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant hover:text-secondary transition-colors">Language</button>
-          <div className="flex items-center gap-3 border-l border-outline-variant/30 pl-6">
-            <UserCircle size={24} className="text-on-surface-variant hover:text-secondary cursor-pointer" />
-          </div>
-        </div>
       </header>
 
       {/* Main Content Canvas */}
@@ -55,20 +76,26 @@ export default function ScenarioLearning() {
             <div className="flex items-center gap-3 mb-2">
               <span className="bg-tertiary/10 text-tertiary px-3 py-1 rounded-full text-[10px] font-bold border border-tertiary/20 uppercase tracking-widest">Active Scenario</span>
               <span className="text-on-surface-variant/30">|</span>
-              <span className="text-on-surface-variant text-[10px] uppercase font-bold tracking-widest italic">Malaysian Heritage Series</span>
+              <span className="text-on-surface-variant text-[10px] uppercase font-bold tracking-widest italic">{generatedDialect}</span>
             </div>
-            <h2 className="font-headline text-4xl md:text-5xl text-on-surface">Ordering at the Kopitiam</h2>
+            <h2 className="font-headline text-4xl md:text-5xl text-on-surface">{scenarioData?.title || generatedTitle}</h2>
           </motion.header>
 
           {/* Two-Column Grid */}
           <div className="grid grid-cols-12 gap-8 items-start">
             {/* Left Column */}
             <div className="col-span-12 lg:col-span-7 space-y-8">
+              {scenarioMarkdown && (
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="glass-panel rounded-2xl p-6">
+                  <h3 className="font-headline text-2xl mb-4">Generated Scenario</h3>
+                    <MarkdownRenderer text={scenarioMarkdown} />
+                </motion.div>
+              )}
               {/* Scenario Image Panel */}
               <motion.div 
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="group relative glass-panel rounded-2xl overflow-hidden aspect-[16/9] shadow-2xl"
+                className="group relative glass-panel rounded-2xl overflow-hidden aspect-video shadow-2xl"
               >
                 <img 
                   className="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-700" 
@@ -76,7 +103,7 @@ export default function ScenarioLearning() {
                   alt="Traditional Kopitiam scene" 
                 />
                 {/* Overlay Controls */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-6">
+                <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-6">
                   <div className="flex justify-end gap-3">
                     <ControlBtn icon={<Maximize2 size={18} />} />
                     <ControlBtn icon={<Download size={18} />} />
@@ -106,37 +133,39 @@ export default function ScenarioLearning() {
                 </div>
 
                 <div className="space-y-10">
-                  <section>
-                    <h4 className="text-[10px] font-bold text-secondary uppercase tracking-[0.25em] mb-6">Scene Description</h4>
-                    <ul className="space-y-4 text-sm md:text-base text-on-surface leading-relaxed font-body">
-                      <li className="flex gap-4">
-                        <span className="text-primary font-bold">•</span>
-                        <span>You are entering a <strong className="text-primary-container">traditional coffee shop</strong> during the morning peak.</span>
-                      </li>
-                      <li className="flex gap-4">
-                        <span className="text-primary font-bold">•</span>
-                        <span>The <strong className="text-primary-container">unwritten rule</strong> is to find a seat first before the <strong>Uncle (Ah Pek)</strong> comes to take your order.</span>
-                      </li>
-                      <li className="flex gap-4">
-                        <span className="text-primary font-bold">•</span>
-                        <span>Listen for the clinking of <strong className="text-primary-container font-medium">condensed milk cans</strong> and the aroma of <strong className="text-primary-container font-medium">charcoal-toasted bread</strong>.</span>
-                      </li>
-                    </ul>
-                  </section>
+                  {scenarioData ? (
+                    <>
+                      <section>
+                        <h4 className="text-[10px] font-bold text-secondary uppercase tracking-[0.25em] mb-6">Scene Description</h4>
+                        <ul className="space-y-4 text-sm md:text-base text-on-surface leading-relaxed font-body">
+                          {scenarioData.contextVocabulary.sceneDescription.map((desc, idx) => (
+                            <li key={idx} className="flex gap-4">
+                              <span className="text-primary font-bold">•</span>
+                              <span>{desc}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
 
-                  <section>
-                    <h4 className="text-[10px] font-bold text-secondary uppercase tracking-[0.25em] mb-6">Essential Vocabulary</h4>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <VocabCard hanzi="咖啡" pinyin="Kāfēi" dialect="Kopi" />
-                      <VocabCard hanzi="烤面包" pinyin="Kǎo miànbāo" dialect="Roti Bakar" />
-                    </div>
-                  </section>
+                      <section>
+                        <h4 className="text-[10px] font-bold text-secondary uppercase tracking-[0.25em] mb-6">Essential Vocabulary</h4>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          {scenarioData.contextVocabulary.essentialVocabulary.map((vocab, idx) => (
+                            <VocabCard key={idx} hanzi={vocab.hanzi} pinyin={vocab.pinyin} dialect={vocab.dialect} />
+                          ))}
+                        </div>
+                      </section>
+                    </>
+                  ) : (
+                    <div className="text-on-surface-variant text-sm">Generate a scenario to see context and vocabulary.</div>
+                  )}
                 </div>
               </motion.div>
             </div>
 
             {/* Right Column */}
             <div className="col-span-12 lg:col-span-5 space-y-8">
+
               {/* Cultural Etiquette Guide */}
               <motion.div 
                 initial={{ opacity: 0, x: 20 }}
@@ -152,18 +181,30 @@ export default function ScenarioLearning() {
                 </div>
                 
                 <div className="space-y-6">
-                  <div className="space-y-2">
-                    <h4 className="font-bold text-sm flex items-center gap-2 text-on-surface uppercase tracking-widest">🎭 Social Hierarchy</h4>
-                    <p className="text-sm text-on-surface-variant leading-relaxed">Refer to elderly male staff as <strong className="text-secondary">Ah Pek</strong> or <strong>Uncle</strong>, and females as <strong className="text-secondary">Ah Mm</strong> or <strong>Auntie</strong>. It creates an instant familial bond.</p>
-                  </div>
-                  <div className="space-y-2 border-t border-outline-variant/10 pt-4">
-                    <h4 className="font-bold text-sm flex items-center gap-2 text-on-surface uppercase tracking-widest">⚡ Common Taboos</h4>
-                    <p className="text-sm text-on-surface-variant leading-relaxed">Avoid snapping your fingers to get attention. A simple <strong className="text-primary">raised hand</strong> and a nod is the polite "Malaysian way".</p>
-                  </div>
-                  <div className="bg-secondary/5 rounded-xl p-4 border border-secondary/20">
-                    <h4 className="text-[10px] font-bold text-secondary uppercase tracking-widest mb-2">Code-Switching Pro-Tip</h4>
-                    <p className="text-xs text-on-surface italic font-medium leading-relaxed">"End your sentences with <strong className="text-secondary">'Lah'</strong> for emphasis or <strong>'Ah'</strong> for questions to sound like a local regular."</p>
-                  </div>
+                  {scenarioData ? (
+                    <>
+                      {scenarioData.culturalEtiquette.socialHierarchy && (
+                        <div className="space-y-2">
+                          <h4 className="font-bold text-sm flex items-center gap-2 text-on-surface uppercase tracking-widest">🎭 Social Hierarchy</h4>
+                          <p className="text-sm text-on-surface-variant leading-relaxed">{scenarioData.culturalEtiquette.socialHierarchy}</p>
+                        </div>
+                      )}
+                      {scenarioData.culturalEtiquette.commonTaboos && (
+                        <div className="space-y-2 border-t border-outline-variant/10 pt-4">
+                          <h4 className="font-bold text-sm flex items-center gap-2 text-on-surface uppercase tracking-widest">⚡ Common Taboos</h4>
+                          <p className="text-sm text-on-surface-variant leading-relaxed">{scenarioData.culturalEtiquette.commonTaboos}</p>
+                        </div>
+                      )}
+                      {scenarioData.culturalEtiquette.codeSwittchingTip && (
+                        <div className="bg-secondary/5 rounded-xl p-4 border border-secondary/20">
+                          <h4 className="text-[10px] font-bold text-secondary uppercase tracking-widest mb-2">Code-Switching Pro-Tip</h4>
+                          <p className="text-xs text-on-surface italic font-medium leading-relaxed">{scenarioData.culturalEtiquette.codeSwittchingTip}</p>
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <div className="text-on-surface-variant text-sm">Generate a scenario to see cultural etiquette guidelines.</div>
+                  )}
                 </div>
               </motion.div>
 
@@ -182,24 +223,32 @@ export default function ScenarioLearning() {
                 </div>
 
                 <div className="space-y-4">
-                  <PronounceItem 
-                    title="Kopi O Peng" 
-                    sub="Iced Black Coffee with Sugar" 
-                    phonetics={["KO-PEE", "OH", "PENG"]} 
-                  />
-                  <PronounceItem 
-                    title="Teh C" 
-                    sub="Tea with Evaporated Milk" 
-                    phonetics={["TEH", "SEE"]} 
-                  />
-                  
-                  {/* AI Status Chip */}
-                  <div className="flex justify-center pt-4">
-                    <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-tertiary/10 border border-tertiary/20">
-                      <span className="w-2 h-2 rounded-full bg-tertiary animate-pulse" />
-                      <span className="text-[10px] font-bold text-tertiary uppercase tracking-widest">AI Feedback Active</span>
-                    </div>
-                  </div>
+                  {scenarioData ? (
+                    scenarioData.pronunciationGuide.length > 0 ? (
+                      <>
+                        {scenarioData.pronunciationGuide.map((item, idx) => (
+                          <PronounceItem 
+                            key={idx}
+                            title={item.title} 
+                            sub={item.subtitle} 
+                            phonetics={item.phonetics} 
+                          />
+                        ))}
+                        
+                        {/* AI Status Chip */}
+                        <div className="flex justify-center pt-4">
+                          <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-tertiary/10 border border-tertiary/20">
+                            <span className="w-2 h-2 rounded-full bg-tertiary animate-pulse" />
+                            <span className="text-[10px] font-bold text-tertiary uppercase tracking-widest">AI Feedback Active</span>
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="text-on-surface-variant text-sm">Generate a scenario to see pronunciation guide.</div>
+                    )
+                  ) : (
+                    <div className="text-on-surface-variant text-sm">Generate a scenario to see pronunciation guide.</div>
+                  )}
                 </div>
               </motion.div>
 
@@ -213,7 +262,7 @@ export default function ScenarioLearning() {
                 <div className="flex flex-col md:flex-row items-center justify-between gap-6">
                   <div className="space-y-1">
                     <h4 className="font-bold text-sm text-primary uppercase tracking-widest">Session Complete</h4>
-                    <p className="text-xs text-on-surface-variant font-body">Ready to test your knowledge of the Kopitiam dialect?</p>
+                    <p className="text-xs text-on-surface-variant font-body">Ready to test your knowledge of this scenario?</p>
                   </div>
                   <Link to="/scenario/quiz" className="flex items-center gap-2 px-8 py-3 bg-primary text-on-primary rounded-xl font-bold uppercase tracking-[0.15em] text-[10px] hover:brightness-110 active:scale-95 transition-all shadow-xl shadow-primary/20">
                     Take Quiz

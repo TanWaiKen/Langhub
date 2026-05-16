@@ -18,6 +18,7 @@ import ScenarioLearning from './components/ScenarioLearning';
 import CultureHub from './components/CultureHub';
 import Tutors from './components/Tutors';
 import ScenarioQuiz from './components/ScenarioQuiz';
+import ScenarioSetup from './components/ScenarioSetup';
 import Dashboard from './components/Dashboard';
 
 /**
@@ -64,6 +65,7 @@ export default function App() {
           {/* Protected Routes (Dashboard & Learning) */}
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/onboarding" element={<Onboarding />} />
+          <Route path="/heritage" element={<ScenarioSetup />} />
           <Route path="/scenario" element={<ScenarioLearning />} />
           <Route path="/scenario/quiz" element={<ScenarioQuiz />} />
           <Route path="/culture" element={<CultureHub />} />

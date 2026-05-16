@@ -160,62 +160,56 @@ const mockVideos: { [key: string]: DialectVideos } = {
 };
 
 // Fetch videos for a specific dialect from AWS API
-export async function fetchVideos(dialect: string = 'hokkien'): Promise<DialectVideos | null> {
+export async function fetchVideos(dialect: string = 'Cantonese', n: number = 5): Promise<DialectVideos | null> {
   try {
-    const apiEndpoint = 'https://4u41d94776.execute-api.ap-southeast-1.amazonaws.com/default/getVideos';
+    const apiEndpoint = 'https://qh4nxmr5i3.execute-api.us-east-1.amazonaws.com/prod/videos';
     
-    // Create abort controller with 5 second timeout
+    // Create abort controller with 10 second timeout
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 5000);
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
     
     try {
       const response = await fetch(
-        `${apiEndpoint}?dialect=${encodeURIComponent(dialect)}`,
-        { 
-          signal: controller.signal,
-          headers: { 'Content-Type': 'application/json' }
-        }
+        `${apiEndpoint}?dialect=${encodeURIComponent(dialect)}&n=${n}`,
+        { signal: controller.signal }
       );
       
       clearTimeout(timeoutId);
       
       if (!response.ok) {
         console.warn(`Failed to fetch videos from API for dialect: ${dialect}, status: ${response.status}`);
-        // Fallback to mock data
         return mockVideos[dialect.toLowerCase()] || null;
       }
       
-      const data = await response.json() as DialectVideos;
+      const data = await response.json();
       
-      // Ensure the data matches our expected format
-      if (data && data.dialect && Array.isArray(data.music) && Array.isArray(data.shorts)) {
-        // Add ids if missing
-        if (data.music.length > 0 && !data.music.every((v: VideoItem) => v.id)) {
-          data.music = data.music.map((v: VideoItem, idx: number) => ({
-            ...v,
-            id: v.id || `music-${idx}`
-          }));
-        }
-        if (data.shorts.length > 0 && !data.shorts.every((v: VideoItem) => v.id)) {
-          data.shorts = data.shorts.map((v: VideoItem, idx: number) => ({
-            ...v,
-            id: v.id || `short-${idx}`
-          }));
-        }
-        if (!data.documentaries) {
-          data.documentaries = [];
-        } else if (data.documentaries.length > 0 && !data.documentaries.every((v: VideoItem) => v.id)) {
-          data.documentaries = data.documentaries.map((v: VideoItem, idx: number) => ({
-            ...v,
-            id: v.id || `doc-${idx}`
-          }));
-        }
+      // Map API response to our DialectVideos format
+      if (data && Array.isArray(data.music) && Array.isArray(data.shorts)) {
+        const result: DialectVideos = {
+          dialect: data.dialect || dialect,
+          music: data.music.map((v: any, idx: number) => ({
+            id: `music-${idx}`,
+            title: v.title || '',
+            embed_url: v.embed_url || '',
+            thumbnail: v.thumbnail || '',
+            channel_title: v.channel_title || '',
+            duration: v.duration,
+          })),
+          shorts: data.shorts.map((v: any, idx: number) => ({
+            id: `short-${idx}`,
+            title: v.title || '',
+            embed_url: v.embed_url || '',
+            thumbnail: v.thumbnail || '',
+            channel_title: v.channel_title || '',
+            duration: v.duration,
+          })),
+          documentaries: [],
+        };
         
-        console.log(`Successfully fetched ${data.dialect} videos from API`);
-        return data;
+        console.log(`Successfully fetched ${result.dialect} videos from API (${result.shorts.length} shorts, ${result.music.length} music)`);
+        return result;
       }
       
-      // Fallback if data format is incorrect
       console.warn(`Invalid data format from API for dialect: ${dialect}`);
       return mockVideos[dialect.toLowerCase()] || null;
     } catch (fetchError) {
@@ -225,12 +219,10 @@ export async function fetchVideos(dialect: string = 'hokkien'): Promise<DialectV
       } else {
         console.warn(`Error fetching from API for dialect ${dialect}:`, fetchError);
       }
-      // Fallback to mock data on any fetch error
       return mockVideos[dialect.toLowerCase()] || null;
     }
   } catch (error) {
     console.error(`Unexpected error fetching videos for dialect ${dialect}:`, error);
-    // Final fallback to mock data
     return mockVideos[dialect.toLowerCase()] || null;
   }
 }

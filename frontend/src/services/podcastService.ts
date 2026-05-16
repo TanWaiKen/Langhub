@@ -35,6 +35,8 @@ export interface CreatePodcastRequest {
   dialect?: Dialect;
   /** Learner level. Defaults to "beginner" */
   skill_level?: SkillLevel;
+  /** Whether to generate a video by merging with background video. Defaults to "no" */
+  generate_video?: "yes" | "no";
 }
 
 /** A single dialogue segment — use this to build subtitles */
@@ -47,8 +49,8 @@ export interface ScriptSegment {
 export interface CreatePodcastSuccess {
   status:     "success";
   job_id:     string;          // unique 12-char hex ID
-  s3_key:     string;          // S3 object key for the MP3
-  s3_url:     string;          // presigned MP3 URL — valid for 1 hour
+  s3_key:     string;          // S3 object key for the media (MP3 or MP4)
+  s3_url:     string;          // presigned media URL — valid for 1 hour
   script_key: string;          // S3 object key for the script JSON
   script_url: string;          // presigned script JSON URL — valid for 1 hour
   script:     ScriptSegment[]; // full script array — use for subtitles

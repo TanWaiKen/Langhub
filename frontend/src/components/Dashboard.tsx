@@ -131,7 +131,7 @@ export default function Dashboard() {
   const [videoData, setVideoData] = useState<DialectVideos | null>(null);
   const [selectedVideo, setSelectedVideo] = useState<VideoItem | null>(null);
   const [loading, setLoading] = useState(true);
-  const [selectedDialect, setSelectedDialect] = useState<string>('hokkien');
+  const [selectedDialect, setSelectedDialect] = useState<string>('Cantonese');
 
   useEffect(() => {
     async function loadData() {
@@ -270,7 +270,24 @@ export default function Dashboard() {
                 <span className="w-10 h-1 bg-primary-container rounded-full"></span>
                 Cultural Hub
               </h2>
-              <Link to="/culture" className="text-primary text-[10px] font-bold uppercase tracking-[0.2em] hover:underline transition-all">Explore Full Archive</Link>
+              <div className="flex items-center gap-4">
+                <div className="flex gap-2">
+                  {['Cantonese', 'Hokkien', 'Hakka', 'Teochew', 'Mandarin'].map((d) => (
+                    <button
+                      key={d}
+                      onClick={() => setSelectedDialect(d)}
+                      className={`px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all ${
+                        selectedDialect === d
+                          ? 'bg-primary-container text-on-primary-container'
+                          : 'bg-surface-container text-on-surface-variant hover:bg-surface-container-highest'
+                      }`}
+                    >
+                      {d}
+                    </button>
+                  ))}
+                </div>
+                <Link to="/culture" className="text-primary text-[10px] font-bold uppercase tracking-[0.2em] hover:underline transition-all">Explore Full Archive</Link>
+              </div>
             </div>
 
             {/* Videos & Reels */}

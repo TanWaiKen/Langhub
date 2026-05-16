@@ -4,7 +4,7 @@
 **Method:** `POST`  
 **Content-Type:** `application/json`
 
----2
+---
 
 ## Overview
 
@@ -56,15 +56,14 @@ The final MP3 and script JSON are uploaded to S3. Presigned URLs (valid for 1 ho
 {
   "status": "success",
   "job_id": "a3f9c12b8e01",
-  "s3_key": "podcasts/a3f9c12b8e01/podcast_final.mp3",
   "s3_url": "https://podcast-langhub.s3.amazonaws.com/podcasts/a3f9c12b8e01/podcast_final.mp3?X-Amz-Algorithm=...",
-  "script_key": "podcasts/a3f9c12b8e01/podcast_script.json",
-  "script_url": "https://podcast-langhub.s3.amazonaws.com/podcasts/a3f9c12b8e01/podcast_script.json?X-Amz-Algorithm=...",
   "script": [
     {
       "segment": "Introduction",
       "speaker": "Host 1",
-      "script": "Let's learn about kopitiam culture!"
+      "script": "Let's learn about kopitiam culture!",
+      "start_time": 0.0,
+      "end_time": 4.5
     }
   ],
   "segments": 17
@@ -75,11 +74,8 @@ The final MP3 and script JSON are uploaded to S3. Presigned URLs (valid for 1 ho
 |--------------|--------|-------------|
 | `status`     | string | `"success"` |
 | `job_id`     | string | Unique 12-char hex ID for this generation job |
-| `s3_key`     | string | S3 object key for the final media (MP3 or MP4) |
 | `s3_url`     | string | Presigned URL to stream/download the media (expires in 1h) |
-| `script_key` | string | S3 object key for the script JSON |
-| `script_url` | string | Presigned URL to download the podcast script JSON (expires in 1h) |
-| `script`     | array  | Full script inline (array of objects with `segment`, `speaker`, and `script`) |
+| `script`     | array  | Full script inline (array of objects with `segment`, `speaker`, `script`, `start_time`, `end_time`) |
 | `segments`   | number | Number of dialogue segments in the podcast |
 
 ### Error — `400 Bad Request`
@@ -136,15 +132,14 @@ export interface ScriptSegment {
   segment: string;
   speaker: string;
   script: string;
+  start_time: number;
+  end_time: number;
 }
 
 export interface CreatePodcastResponse {
   status: "success";
   job_id: string;
-  s3_key: string;
   s3_url: string;
-  script_key: string;
-  script_url: string;
   script: ScriptSegment[];
   segments: number;
 }
@@ -167,7 +162,7 @@ import type {
 } from "@/types/podcast";
 
 const API_URL =
-  "https://a9gduzfmbd.execute-api.us-east-1.amazonaws.com/default/createPodcast";
+  "https://ezjwdrguw5.execute-api.us-east-1.amazonaws.com/default/createPodcast";
 
 export async function createPodcast(
   params: CreatePodcastRequest
@@ -195,9 +190,59 @@ export async function createPodcast(
 ```tsx
 // components/PodcastGenerator.tsx
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { createPodcast } from "@/lib/podcastApi";
-import type { CreatePodcastRequest, CreatePodcastResponse } from "@/types/podcast";
+import type { CreatePodcastRequest, CreatePodcastResponse, ScriptSegment } from "@/types/podcast";
+
+function PlayerWithCaptions({ url, script, isVideo }: { url: string; script: ScriptSegment[]; isVideo: boolean }) {
+  const [currentTime, setCurrentTime] = useState(0);
+
+  // Find the active caption based on the current video/audio time
+  const activeSegment = script.find(
+    (s) => currentTime >= s.start_time && currentTime <= s.end_time
+  );
+
+  return (
+    <div style={{ position: "relative", width: "320px", background: "#000", borderRadius: "8px", overflow: "hidden" }}>
+      {isVideo ? (
+        <video 
+          controls 
+          src={url} 
+          width="100%" 
+          onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)} 
+        />
+      ) : (
+        <audio 
+          controls 
+          src={url} 
+          style={{ width: "100%" }}
+          onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)} 
+        />
+      )}
+      
+      {/* Dynamic Caption Overlay */}
+      {activeSegment && (
+        <div style={{
+          position: "absolute",
+          bottom: isVideo ? "60px" : "10px", // Push up above video controls
+          left: "5%",
+          width: "90%",
+          textAlign: "center",
+          background: "rgba(0, 0, 0, 0.7)",
+          color: "white",
+          padding: "8px",
+          borderRadius: "4px",
+          fontFamily: "sans-serif",
+          fontSize: "14px",
+          pointerEvents: "none"
+        }}>
+          <strong style={{ color: "#4ade80" }}>{activeSegment.speaker}:</strong><br/>
+          {activeSegment.script}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function PodcastGenerator() {
   const [form, setForm] = useState<CreatePodcastRequest>({
@@ -228,7 +273,7 @@ export function PodcastGenerator() {
 
   return (
     <div>
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "10px", maxWidth: "320px" }}>
         <input
           type="text"
           placeholder="Learning focus (e.g. kopitiam culture)"
@@ -236,38 +281,19 @@ export function PodcastGenerator() {
           onChange={(e) => setForm({ ...form, learning_focus: e.target.value })}
           required
         />
-
-        <select
-          value={form.dialect}
-          onChange={(e) =>
-            setForm({ ...form, dialect: e.target.value as CreatePodcastRequest["dialect"] })
-          }
-        >
+        <select value={form.dialect} onChange={(e) => setForm({ ...form, dialect: e.target.value as any })}>
           <option value="Cantonese">Cantonese</option>
           <option value="Mandarin">Mandarin</option>
         </select>
-
-        <select
-          value={form.skill_level}
-          onChange={(e) =>
-            setForm({ ...form, skill_level: e.target.value as CreatePodcastRequest["skill_level"] })
-          }
-        >
+        <select value={form.skill_level} onChange={(e) => setForm({ ...form, skill_level: e.target.value as any })}>
           <option value="beginner">Beginner</option>
           <option value="intermediate">Intermediate</option>
           <option value="advanced">Advanced</option>
         </select>
-
-        <select
-          value={form.generate_video}
-          onChange={(e) =>
-            setForm({ ...form, generate_video: e.target.value as CreatePodcastRequest["generate_video"] })
-          }
-        >
+        <select value={form.generate_video} onChange={(e) => setForm({ ...form, generate_video: e.target.value as any })}>
           <option value="no">Audio Only</option>
           <option value="yes">Video (Subway Run)</option>
         </select>
-
         <button type="submit" disabled={loading}>
           {loading ? "Generating… (this may take ~60s)" : "Generate Podcast"}
         </button>
@@ -276,27 +302,18 @@ export function PodcastGenerator() {
       {error && <p style={{ color: "red" }}>Error: {error}</p>}
 
       {result && (
-        <div>
+        <div style={{ marginTop: "20px" }}>
           <p>✅ Podcast ready! {result.segments} segments</p>
-          {form.generate_video === "yes" ? (
-            <video controls src={result.s3_url} width="300" />
-          ) : (
-            <audio controls src={result.s3_url} />
-          )}
-          <div style={{ marginTop: "1rem", display: "flex", gap: "1rem" }}>
-            <a href={result.s3_url} download>
-              Download Media
-            </a>
-            <a href={result.script_url} download>
-              Download Script JSON
-            </a>
+          
+          <PlayerWithCaptions 
+            url={result.s3_url} 
+            script={result.script} 
+            isVideo={form.generate_video === "yes"} 
+          />
+
+          <div style={{ marginTop: "1rem" }}>
+            <a href={result.s3_url} download>Download Media</a>
           </div>
-          <details style={{ marginTop: "1rem" }}>
-            <summary>View Script ({result.script.length} segments)</summary>
-            <pre style={{ whiteSpace: "pre-wrap", fontSize: "0.85rem" }}>
-              {JSON.stringify(result.script, null, 2)}
-            </pre>
-          </details>
         </div>
       )}
     </div>
@@ -351,7 +368,7 @@ As a workaround during development, you can proxy the request through your Next.
 
 ```bash
 curl -X POST \
-  https://a9gduzfmbd.execute-api.us-east-1.amazonaws.com/default/createPodcast \
+  https://ezjwdrguw5.execute-api.us-east-1.amazonaws.com/default/createPodcast \
   -H "Content-Type: application/json" \
   -d '{"learning_focus": "kopitiam culture", "dialect": "Cantonese", "skill_level": "beginner"}'
 ```

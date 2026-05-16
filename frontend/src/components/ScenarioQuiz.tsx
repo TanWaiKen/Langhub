@@ -3,19 +3,23 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useEffect } from 'react';
-import { motion } from 'motion/react';
+import { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   CheckCircle2,
   XCircle,
   ArrowRight,
   Loader2,
   RotateCcw,
+  Headphones,
+  Video,
+  X,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import DashboardNavbarLinks from './DashboardNavbarLinks';
 import Sidebar from './Sidebar';
 import { getQuizContext, generateQuizQuestions, type QuizQuestion, type QuizContext } from '../services/quizService';
+import { createPodcast, type CreatePodcastSuccess, type ScriptSegment } from '../services/podcastService';
 
 export default function ScenarioQuiz() {
   const [quizContext, setQuizContext] = useState<QuizContext | null>(null);
@@ -27,6 +31,11 @@ export default function ScenarioQuiz() {
   const [quizComplete, setQuizComplete] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [showPodcastModal, setShowPodcastModal] = useState(false);
+  const [podcastLoading, setPodcastLoading] = useState(false);
+  const [podcastResult, setPodcastResult] = useState<CreatePodcastSuccess | null>(null);
+  const [podcastError, setPodcastError] = useState<string | null>(null);
+  const [podcastMode, setPodcastMode] = useState<'audio' | 'video' | null>(null);
 
   useEffect(() => {
     const context = getQuizContext();
@@ -88,6 +97,29 @@ export default function ScenarioQuiz() {
       setScore(0);
       setQuizComplete(false);
       loadQuiz(quizContext);
+    }
+  }
+
+  async function handleGeneratePodcast(mode: 'audio' | 'video') {
+    if (!quizContext) return;
+    setPodcastMode(mode);
+    setPodcastLoading(true);
+    setPodcastError(null);
+    setPodcastResult(null);
+    setShowPodcastModal(false);
+
+    try {
+      const result = await createPodcast({
+        learning_focus: quizContext.learning_focus,
+        dialect: quizContext.dialect as 'Cantonese' | 'Mandarin',
+        skill_level: quizContext.skill_level as 'beginner' | 'intermediate' | 'advanced',
+        generate_video: mode === 'video' ? 'yes' : 'no',
+      });
+      setPodcastResult(result);
+    } catch (e: any) {
+      setPodcastError(e.message || 'Failed to generate podcast');
+    } finally {
+      setPodcastLoading(false);
     }
   }
 
@@ -209,21 +241,62 @@ export default function ScenarioQuiz() {
                     <RotateCcw size={18} />
                     Try Again
                   </button>
+                  <button
+                    onClick={() => setShowPodcastModal(true)}
+                    className="w-full py-4 bg-tertiary-container text-on-tertiary-container rounded-xl font-bold flex items-center justify-center gap-2 hover:brightness-110 active:scale-[0.98] transition-all"
+                  >
+                    <Headphones size={18} />
+                    Generate Podcast
+                  </button>
                   <Link
-                    to="/scenario"
+                    to="/heritage"
                     className="w-full py-4 border border-outline-variant/30 text-on-surface hover:bg-surface-container-highest rounded-xl font-bold text-center transition-all"
                   >
                     Back to Scenario
                   </Link>
-                  <Link
-                    to="/heritage"
-                    className="w-full py-4 border border-outline-variant/30 text-on-surface-variant hover:bg-surface-container-highest rounded-xl font-bold text-center text-sm transition-all"
-                  >
-                    New Scenario
-                  </Link>
                 </div>
               </div>
             </motion.div>
+          )}
+
+          {/* Podcast Loading State */}
+          {podcastLoading && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm"
+            >
+              <div className="glass-panel rounded-2xl p-10 text-center max-w-sm border border-white/10">
+                <Loader2 size={48} className="animate-spin text-tertiary mx-auto mb-6" />
+                <h4 className="font-bold text-on-surface text-lg mb-2">
+                  Generating {podcastMode === 'video' ? 'Video' : 'Podcast'}...
+                </h4>
+                <p className="text-on-surface-variant text-sm">
+                  This may take 30–90 seconds. Our AI is crafting your personalized {quizContext?.dialect} content.
+                </p>
+              </div>
+            </motion.div>
+          )}
+
+          {/* Podcast Error */}
+          {podcastError && (
+            <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setPodcastError(null)}>
+              <div className="bg-surface-container border border-outline-variant/30 rounded-2xl p-8 max-w-md w-full shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-10 h-10 rounded-full bg-red-500/10 flex items-center justify-center">
+                    <XCircle size={24} className="text-red-400" />
+                  </div>
+                  <h3 className="text-[20px] leading-[28px] font-semibold text-on-surface">Generation Failed</h3>
+                </div>
+                <p className="text-on-surface-variant text-sm leading-relaxed mb-6">{podcastError}</p>
+                <button
+                  onClick={() => setPodcastError(null)}
+                  className="w-full py-3 bg-primary-container text-on-primary-container rounded-xl font-bold text-sm hover:brightness-110 active:scale-[0.98] transition-all"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
           )}
 
           {/* Active Quiz */}
@@ -409,6 +482,209 @@ export default function ScenarioQuiz() {
           <rect fill="url(#lattice-v2)" height="100%" width="100%" />
         </svg>
       </div>
+
+      {/* Podcast Choice Modal */}
+      <AnimatePresence>
+        {showPodcastModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+            onClick={() => setShowPodcastModal(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="glass-panel rounded-2xl p-8 max-w-md w-full border border-white/10 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="font-headline text-2xl text-on-surface">Choose Format</h3>
+                <button onClick={() => setShowPodcastModal(false)} className="p-2 hover:bg-white/5 rounded-full transition-colors">
+                  <X size={20} className="text-on-surface-variant" />
+                </button>
+              </div>
+              <p className="text-on-surface-variant text-sm mb-8">
+                Generate a personalized {quizContext?.dialect} learning content based on your scenario.
+              </p>
+              <div className="flex flex-col gap-4">
+                <button
+                  onClick={() => handleGeneratePodcast('audio')}
+                  className="flex items-center gap-4 p-5 rounded-xl bg-surface-container border border-outline-variant/20 hover:border-tertiary/50 hover:bg-tertiary/5 transition-all group"
+                >
+                  <div className="w-14 h-14 rounded-xl bg-tertiary/10 border border-tertiary/20 flex items-center justify-center flex-shrink-0">
+                    <Headphones size={28} className="text-tertiary" />
+                  </div>
+                  <div className="text-left">
+                    <h4 className="font-bold text-on-surface group-hover:text-tertiary transition-colors">Podcast</h4>
+                    <p className="text-xs text-on-surface-variant mt-0.5">Audio with dialogue script & subtitles</p>
+                  </div>
+                </button>
+                <button
+                  onClick={() => handleGeneratePodcast('video')}
+                  className="flex items-center gap-4 p-5 rounded-xl bg-surface-container border border-outline-variant/20 hover:border-primary-container/50 hover:bg-primary-container/5 transition-all group"
+                >
+                  <div className="w-14 h-14 rounded-xl bg-primary-container/10 border border-primary-container/20 flex items-center justify-center flex-shrink-0">
+                    <Video size={28} className="text-primary-container" />
+                  </div>
+                  <div className="text-left">
+                    <h4 className="font-bold text-on-surface group-hover:text-primary-container transition-colors">Visual Focus Video</h4>
+                    <p className="text-xs text-on-surface-variant mt-0.5">Video with background visuals & audio</p>
+                  </div>
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Podcast Result Player with Captions */}
+      <AnimatePresence>
+        {podcastResult && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+            onClick={() => setPodcastResult(null)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="glass-panel rounded-2xl max-w-3xl w-full border border-white/10 shadow-2xl max-h-[90vh] flex flex-col overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between p-6 border-b border-white/5">
+                <div className="flex items-center gap-3">
+                  {podcastMode === 'video' ? (
+                    <Video size={24} className="text-primary-container" />
+                  ) : (
+                    <Headphones size={24} className="text-tertiary" />
+                  )}
+                  <h3 className="font-headline text-xl text-on-surface">
+                    {podcastMode === 'video' ? 'Visual Focus Video' : 'Podcast'} Ready
+                  </h3>
+                </div>
+                <button onClick={() => setPodcastResult(null)} className="p-2 hover:bg-white/5 rounded-full transition-colors">
+                  <X size={20} className="text-on-surface-variant" />
+                </button>
+              </div>
+
+              {/* Media Player with Captions */}
+              <div className="p-6">
+                <PlayerWithCaptions
+                  url={podcastResult.s3_url}
+                  script={podcastResult.script || []}
+                  isVideo={podcastMode === 'video'}
+                />
+              </div>
+
+              {/* Script List (scrollable) */}
+              {podcastResult.script && podcastResult.script.length > 0 && (
+                <div className="flex-1 overflow-y-auto px-6 pb-6">
+                  <h4 className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-4">
+                    Script ({podcastResult.segments} segments)
+                  </h4>
+                  <div className="space-y-3">
+                    {podcastResult.script.map((seg: ScriptSegment, idx: number) => (
+                      <div key={idx} className="flex gap-3 p-3 rounded-lg bg-surface-container/50 border border-white/5">
+                        <div className="flex-shrink-0">
+                          <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded ${
+                            seg.speaker === 'Host 1' ? 'bg-primary/10 text-primary' : 'bg-tertiary/10 text-tertiary'
+                          }`}>
+                            {seg.speaker}
+                          </span>
+                        </div>
+                        <div className="flex-1">
+                          <p className="text-sm text-on-surface leading-relaxed">{seg.script}</p>
+                          {seg.start_time !== undefined && (
+                            <p className="text-[10px] text-on-surface-variant mt-1 opacity-60">
+                              {formatTime(seg.start_time)} — {formatTime(seg.end_time)}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Footer */}
+              <div className="p-6 border-t border-white/5 flex items-center justify-between">
+                <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">
+                  {quizContext?.dialect} • {quizContext?.learning_focus}
+                </span>
+                <a
+                  href={podcastResult.s3_url}
+                  download
+                  className="flex items-center gap-2 px-4 py-2 bg-surface-container border border-outline-variant/30 rounded-lg text-sm font-bold text-on-surface hover:bg-surface-container-highest transition-all"
+                >
+                  Download
+                </a>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/** Format seconds to mm:ss */
+function formatTime(seconds: number): string {
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  return `${m}:${s.toString().padStart(2, '0')}`;
+}
+
+/** Media player with synced captions overlay */
+function PlayerWithCaptions({ url, script, isVideo }: { url: string; script: ScriptSegment[]; isVideo: boolean }) {
+  const [currentTime, setCurrentTime] = useState(0);
+  const mediaRef = useRef<HTMLVideoElement | HTMLAudioElement>(null);
+
+  const activeSegment = script.find(
+    (s) => currentTime >= s.start_time && currentTime <= s.end_time
+  );
+
+  return (
+    <div className="relative w-full rounded-xl overflow-hidden bg-black">
+      {isVideo ? (
+        <video
+          ref={mediaRef as React.RefObject<HTMLVideoElement>}
+          controls
+          src={url}
+          className="w-full aspect-video"
+          onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+        />
+      ) : (
+        <div className="p-6 bg-surface-container rounded-xl">
+          <audio
+            ref={mediaRef as React.RefObject<HTMLAudioElement>}
+            controls
+            src={url}
+            className="w-full"
+            onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+          />
+        </div>
+      )}
+
+      {/* Dynamic Caption Overlay */}
+      {activeSegment && (
+        <div
+          className={`absolute left-[5%] w-[90%] text-center pointer-events-none transition-opacity duration-200 ${
+            isVideo ? 'bottom-16' : 'bottom-20'
+          }`}
+        >
+          <div className="inline-block bg-black/80 backdrop-blur-sm px-4 py-3 rounded-lg border border-white/10">
+            <span className="text-tertiary font-bold text-xs">{activeSegment.speaker}:</span>
+            <p className="text-white text-sm mt-0.5 leading-relaxed">{activeSegment.script}</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

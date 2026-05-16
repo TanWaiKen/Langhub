@@ -14,7 +14,8 @@ import {
   MoreVertical,
   X,
   History as HistoryIcon,
-  Star
+  Star,
+  ChevronRight
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
@@ -191,66 +192,123 @@ export default function Dashboard() {
             </div>
           </motion.section>
 
-          {/* Current Track & Metrics Grid */}
+          {/* Your Learning Track & Daily Progress */}
           <div className="grid grid-cols-12 gap-8 mb-10">
-            {/* Current Track */}
+            {/* Your Learning Track */}
             <motion.div 
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.2 }}
-              className="col-span-12 lg:col-span-8 glass-panel p-10 rounded-3xl relative overflow-hidden group shadow-xl"
+              className="col-span-12 lg:col-span-8 glass-panel p-10 rounded-3xl relative overflow-hidden shadow-xl"
             >
-              <div className="absolute top-0 right-0 p-8 opacity-5">
-                <LayoutDashboard size={140} />
-              </div>
-              <div className="flex justify-between items-start mb-10 relative z-10">
-                <div>
-                  <span className="text-[10px] font-bold text-primary uppercase tracking-widest block mb-1">Active Track</span>
-                  <h3 className="font-headline text-4xl text-on-surface">Hokkien (Southern Min)</h3>
-                  <p className="text-lg text-on-surface-variant font-body mt-1">Focus: Family Traditions & Kitchen Dialogue</p>
+              <div className="relative z-10">
+                {/* Header + Progress Ring row */}
+                <div className="flex items-start justify-between mb-8">
+                  {/* Left: Title + Description + Session Cards */}
+                  <div className="flex-1 mr-8">
+                    <h3 className="font-headline text-3xl text-on-surface mb-2">Your Learning Track</h3>
+                    <p className="text-on-surface-variant font-body mb-8">Continuing your journey through the Southern Min dialects.</p>
+
+                    {/* Session Cards — horizontal */}
+                    <div className="flex gap-4">
+                      {/* Completed Session */}
+                      <div className="bg-surface-container border border-outline-variant/20 rounded-xl px-5 py-4 flex-1">
+                        <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest block mb-2">Completed</span>
+                        <div className="flex items-center gap-3">
+                          <div className="w-6 h-6 rounded-full bg-tertiary/20 flex items-center justify-center flex-shrink-0">
+                            <svg className="w-3.5 h-3.5 text-tertiary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                            </svg>
+                          </div>
+                          <span className="font-bold text-on-surface text-sm">Kopitiam Basics</span>
+                        </div>
+                      </div>
+
+                      {/* Next Session */}
+                      <div className="bg-surface-container border border-primary-container/30 rounded-xl px-5 py-4 flex-1">
+                        <span className="text-[10px] font-bold text-primary uppercase tracking-widest block mb-2">Next Session</span>
+                        <div className="flex items-center gap-3">
+                          <div className="w-6 h-6 rounded-full border-2 border-primary-container flex items-center justify-center flex-shrink-0">
+                            <div className="w-2.5 h-2.5 rounded-full bg-primary-container" />
+                          </div>
+                          <span className="font-bold text-on-surface text-sm">Family Gathering</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Right: Progress Ring */}
+                  <div className="flex-shrink-0">
+                    <div className="relative w-40 h-40">
+                      <svg className="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                        <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="12" />
+                        <circle cx="60" cy="60" r="48" fill="none" stroke="#ffb4a5" strokeWidth="12" strokeLinecap="round" strokeDasharray={`${2 * Math.PI * 48}`} strokeDashoffset={`${2 * Math.PI * 48 * (1 - 0.65)}`} className="drop-shadow-[0_0_8px_rgba(255,180,165,0.5)]" />
+                      </svg>
+                      <div className="absolute inset-0 flex flex-col items-center justify-center">
+                        <span className="text-3xl font-bold text-on-surface">65%</span>
+                        <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mt-1">Cantonese</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <button className="bg-primary-container text-on-primary-container p-5 rounded-full flex items-center justify-center hover:scale-110 active:scale-95 transition-all shadow-xl shadow-primary-container/20">
-                  <Play size={24} fill="currentColor" />
-                </button>
-              </div>
-              <div className="space-y-6 relative z-10">
-                <div className="flex justify-between items-end text-[10px] font-bold uppercase tracking-widest">
-                  <span className="text-on-surface">Proficiency: Level 4</span>
-                  <span className="text-primary">65% to Next Level</span>
+
+                {/* Action Buttons */}
+                <div className="flex gap-4">
+                  <Link to="/heritage" className="bg-primary text-on-primary-container px-8 py-3.5 rounded-xl font-bold text-sm hover:brightness-110 active:scale-[0.98] transition-all shadow-lg shadow-primary/20">
+                    Continue Learning
+                  </Link>
+                  <Link to="/streak" className="bg-primary text-on-primary-container px-8 py-3.5 rounded-xl font-bold text-sm hover:brightness-110 active:scale-[0.98] transition-all shadow-lg shadow-primary/20">
+                    View My Streak
+                  </Link>
                 </div>
-                <div className="w-full h-2.5 bg-surface-container rounded-full overflow-hidden">
-                  <motion.div 
-                    initial={{ width: 0 }}
-                    animate={{ width: '65%' }}
-                    transition={{ duration: 1.5, ease: 'easeOut' }}
-                    className="h-full bg-primary-container rounded-full shadow-[0_0_15px_rgba(226,114,91,0.5)]" 
-                  />
+              </div>
+
+              {/* Streak Banner */}
+              <div className="mt-8 relative rounded-2xl overflow-hidden bg-gradient-to-r from-[#1a0a00] via-[#2d1200] to-[#1a0a00] border border-orange-900/30 px-8 py-6">
+                <div className="absolute inset-0 bg-gradient-to-t from-orange-600/10 to-transparent pointer-events-none" />
+                <div className="relative z-10 flex items-center">
+                  {/* Fire emojis left */}
+                  <div className="flex items-end gap-1 mr-5 flex-shrink-0">
+                    <span className="text-3xl leading-none">🔥</span>
+                    <span className="text-4xl leading-none -mb-0.5">🔥</span>
+                    <span className="text-2xl leading-none">🔥</span>
+                  </div>
+                  {/* Text */}
+                  <div className="flex-1">
+                    <h4 className="font-headline text-2xl text-orange-300 font-bold">You're on fire!</h4>
+                    <p className="text-on-surface-variant text-sm mt-1">30-day learning streak! You didn't skip a single beat.</p>
+                  </div>
+                  {/* Share button */}
+                  <button className="ml-6 flex-shrink-0 bg-orange-500/20 border border-orange-500/30 text-orange-300 px-6 py-2.5 rounded-full font-bold text-sm hover:bg-orange-500/30 transition-all flex items-center gap-2">
+                    Share <ChevronRight size={16} />
+                  </button>
                 </div>
               </div>
             </motion.div>
 
-            {/* Stats Card */}
+            {/* Daily Progress & Weekly Progress */}
             <motion.div 
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.3 }}
-              className="col-span-12 lg:col-span-4 glass-panel p-10 rounded-3xl flex flex-col justify-between border-primary/10 shadow-xl"
+              className="col-span-12 lg:col-span-4 glass-panel p-8 rounded-3xl flex flex-col border-primary/10 shadow-xl"
             >
-              <div>
-                <h4 className="text-xl font-bold text-on-surface mb-8">Daily Progress</h4>
-                <div className="space-y-8">
-                  <div className="flex items-center gap-5">
-                    <div className="w-14 h-14 rounded-2xl bg-tertiary/10 border border-tertiary/20 flex items-center justify-center">
-                      <Mic className="text-tertiary" size={28} />
+              {/* Daily Progress */}
+              <div className="mb-8">
+                <h4 className="text-xl font-bold text-on-surface mb-6">Daily Progress</h4>
+                <div className="space-y-5">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-xl bg-tertiary/10 border border-tertiary/20 flex items-center justify-center">
+                      <span className="material-symbols-outlined text-tertiary">quiz</span>
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Speech Accuracy</p>
-                      <p className="text-2xl font-bold text-on-surface">88.4%</p>
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Quizzes Done</p>
+                      <p className="text-2xl font-bold text-on-surface">24/30</p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-5">
-                    <div className="w-14 h-14 rounded-2xl bg-secondary/10 border border-secondary/20 flex items-center justify-center">
-                      <HistoryIcon className="text-secondary" size={28} />
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-xl bg-secondary/10 border border-secondary/20 flex items-center justify-center">
+                      <span className="material-symbols-outlined text-secondary">translate</span>
                     </div>
                     <div>
                       <p className="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Characters Learned</p>
@@ -259,7 +317,39 @@ export default function Dashboard() {
                   </div>
                 </div>
               </div>
-              <button className="w-full border border-outline-variant/30 py-3.5 rounded-xl text-[10px] font-bold uppercase tracking-widest text-on-surface-variant hover:bg-white/5 transition-all mt-10">View Detailed Analytics</button>
+
+              {/* Divider */}
+              <div className="border-t border-outline-variant/20 my-2" />
+
+              {/* Weekly Progress */}
+              <div className="mt-6 flex-1">
+                <h4 className="text-lg font-bold text-on-surface mb-5">Weekly Progress</h4>
+                <div className="space-y-5">
+                  {/* Complete 5 Scenarios */}
+                  <div>
+                    <div className="flex justify-between items-center mb-2">
+                      <span className="text-sm text-on-surface-variant">Complete 5 Scenarios</span>
+                      <span className="text-sm font-bold text-primary">3/5</span>
+                    </div>
+                    <div className="w-full h-2 bg-surface-container rounded-full overflow-hidden">
+                      <div className="h-full bg-primary-container rounded-full w-[60%]" />
+                    </div>
+                  </div>
+
+                  {/* Practice 10 New Words */}
+                  <div>
+                    <div className="flex justify-between items-center mb-2">
+                      <span className="text-sm text-on-surface-variant">Practice 10 New Words</span>
+                      <span className="text-sm font-bold text-tertiary">7/10</span>
+                    </div>
+                    <div className="w-full h-2 bg-surface-container rounded-full overflow-hidden">
+                      <div className="h-full bg-tertiary rounded-full w-[70%]" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <button className="w-full border border-outline-variant/30 py-3.5 rounded-xl text-[10px] font-bold uppercase tracking-widest text-on-surface-variant hover:bg-white/5 transition-all mt-8">View Detailed Analytics</button>
             </motion.div>
           </div>
 

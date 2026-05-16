@@ -21,7 +21,7 @@
  */
 
 const API_URL =
-  "https://a9gduzfmbd.execute-api.us-east-1.amazonaws.com/default/createPodcast";
+  "https://ezjwdrguw5.execute-api.us-east-1.amazonaws.com/default/createPodcast";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -41,20 +41,19 @@ export interface CreatePodcastRequest {
 
 /** A single dialogue segment — use this to build subtitles */
 export interface ScriptSegment {
-  segment:  string;  // section label e.g. "Introduction", "Main Discussion"
-  speaker:  string;  // "Host 1" (male) or "Host 2" (female)
-  script:   string;  // the spoken text in the target dialect
+  segment:    string;  // section label e.g. "Introduction", "Main Discussion"
+  speaker:    string;  // "Host 1" (male) or "Host 2" (female)
+  script:     string;  // the spoken text in the target dialect
+  start_time: number;  // precise start timestamp in seconds
+  end_time:   number;  // precise end timestamp in seconds
 }
 
 export interface CreatePodcastSuccess {
-  status:     "success";
-  job_id:     string;          // unique 12-char hex ID
-  s3_key:     string;          // S3 object key for the media (MP3 or MP4)
-  s3_url:     string;          // presigned media URL — valid for 1 hour
-  script_key: string;          // S3 object key for the script JSON
-  script_url: string;          // presigned script JSON URL — valid for 1 hour
-  script:     ScriptSegment[]; // full script array — use for subtitles
-  segments:   number;          // number of dialogue segments
+  status:   "success";
+  job_id:   string;          // unique 12-char hex ID
+  s3_url:   string;          // presigned media URL — valid for 1 hour
+  script:   ScriptSegment[]; // full script array with timestamps
+  segments: number;          // number of dialogue segments
 }
 
 export interface CreatePodcastError {

@@ -112,7 +112,7 @@ export default function ScenarioQuiz() {
       const result = await createPodcast({
         learning_focus: quizContext.learning_focus,
         dialect: quizContext.dialect as 'Cantonese' | 'Mandarin',
-        skill_level: quizContext.skill_level as 'beginner' | 'intermediate' | 'advanced',
+        skill_level: quizContext.skill_level.toLowerCase() as 'beginner' | 'intermediate' | 'advanced',
         generate_video: mode === 'video' ? 'yes' : 'no',
       });
       setPodcastResult(result);
@@ -272,7 +272,7 @@ export default function ScenarioQuiz() {
                   Generating {podcastMode === 'video' ? 'Video' : 'Podcast'}...
                 </h4>
                 <p className="text-on-surface-variant text-sm">
-                  This may take 30–90 seconds. Our AI is crafting your personalized {quizContext?.dialect} content.
+                  This may take up to 60 seconds. Our AI is crafting your personalized {quizContext?.dialect} content.
                 </p>
               </div>
             </motion.div>

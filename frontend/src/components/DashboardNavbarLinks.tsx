@@ -13,12 +13,13 @@ export default function DashboardNavbarLinks() {
     { name: 'Heritage', path: '/heritage' },
     { name: 'Culture Hub', path: '/culture' },
     { name: 'Tutors', path: '/tutors' },
+    { name: 'Games', path: '/games' },
   ];
 
   return (
     <nav className="hidden lg:flex items-center gap-8 mr-auto ml-10">
       {links.map((link) => {
-        const isActive = location.pathname === link.path;
+        const isActive = location.pathname === link.path || location.pathname.startsWith(link.path + '/');
         return (
           <Link
             key={link.path}

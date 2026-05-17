@@ -8,7 +8,8 @@ import {
   LayoutDashboard, 
   BookMarked,
   Library,
-  GraduationCap
+  GraduationCap,
+  Gamepad2
 } from 'lucide-react';
 
 export default function Sidebar() {
@@ -19,6 +20,7 @@ export default function Sidebar() {
     { icon: <BookMarked size={20} />, label: "Heritage", to: "/heritage" },
     { icon: <Library size={20} />, label: "Culture Hub", to: "/culture" },
     { icon: <GraduationCap size={20} />, label: "Tutors", to: "/tutors" },
+    { icon: <Gamepad2 size={20} />, label: "Games", to: "/games" },
   ];
 
   return (
@@ -38,7 +40,7 @@ export default function Sidebar() {
       <nav className="mt-8 flex-grow">
         <ul className="space-y-1 px-3 font-body">
           {navItems.map((item) => {
-            const isActive = location.pathname === item.to;
+            const isActive = location.pathname === item.to || location.pathname.startsWith(item.to + '/');
             return (
               <li key={item.to}>
                 <Link 

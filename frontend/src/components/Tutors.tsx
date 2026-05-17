@@ -4,15 +4,17 @@
  */
 
 import { motion } from 'motion/react';
-import { 
-  Search, 
-  ChevronDown, 
-  Star, 
+import {
+  Search,
+  ChevronDown,
+  Star,
   Briefcase,
   Home,
   Library,
   GraduationCap,
-  History
+  History,
+  Bot,
+  Sparkles
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import DashboardNavbarLinks from './DashboardNavbarLinks';
@@ -73,7 +75,7 @@ export default function Tutors() {
         <div className="max-w-7xl mx-auto">
           {/* Search & Filter Section */}
           <section className="mb-16 text-center">
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               className="mb-10"
@@ -82,21 +84,21 @@ export default function Tutors() {
               <p className="text-lg text-on-surface-variant max-w-2xl mx-auto font-body">Master rare dialects and cultural nuances with native speakers who preserve history through conversation.</p>
             </motion.div>
 
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
               className="glass-panel p-6 rounded-2xl max-w-4xl mx-auto border-white/5 shadow-2xl relative overflow-hidden"
             >
               {/* Lattice pattern detail */}
-              <div className="absolute top-0 right-0 w-32 h-32 opacity-5 pointer-events-none" 
-                   style={{ backgroundImage: 'radial-gradient(circle at center, #ffb4a5 1px, transparent 1px)', backgroundSize: '8px 8px' }} />
+              <div className="absolute top-0 right-0 w-32 h-32 opacity-5 pointer-events-none"
+                style={{ backgroundImage: 'radial-gradient(circle at center, #ffb4a5 1px, transparent 1px)', backgroundSize: '8px 8px' }} />
 
               <div className="relative mb-6">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-primary" size={20} />
-                <input 
-                  className="w-full bg-surface-container-lowest border-0 border-b-2 border-outline-variant py-4 pl-12 pr-4 focus:border-secondary focus:ring-0 transition-all font-body text-on-surface placeholder:text-on-surface-variant/30 rounded-t-lg" 
-                  placeholder="Search by language, dialect, or keyword..." 
+                <input
+                  className="w-full bg-surface-container-lowest border-0 border-b-2 border-outline-variant py-4 pl-12 pr-4 focus:border-secondary focus:ring-0 transition-all font-body text-on-surface placeholder:text-on-surface-variant/30 rounded-t-lg"
+                  placeholder="Search by language, dialect, or keyword..."
                   type="text"
                 />
               </div>
@@ -114,19 +116,52 @@ export default function Tutors() {
             </motion.div>
           </section>
 
+          {/* AI Tutor - Free Alternative */}
+          <motion.section
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.15 }}
+            className="mb-16"
+          >
+            <Link to="/tutors/roleplay" className="block">
+              <div className="relative overflow-hidden rounded-2xl glass-panel border border-primary/30 hover:border-primary/60 shadow-xl hover:shadow-2xl hover:shadow-primary/10 transition-all duration-300 group">
+                <div className="absolute inset-0 opacity-5 pointer-events-none" style={{ backgroundImage: 'radial-gradient(#ffb4a5 1px, transparent 1px)', backgroundSize: '16px 16px' }} />
+                <div className="relative z-10 flex flex-col md:flex-row items-center gap-8 p-8 md:p-12">
+                  <div className="flex-shrink-0 w-20 h-20 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center group-hover:scale-105 transition-transform">
+                    <Bot size={40} className="text-primary" />
+                  </div>
+                  <div className="flex-1 text-center md:text-left">
+                    <div className="flex items-center justify-center md:justify-start gap-3 mb-2">
+                      <h2 className="font-headline text-2xl md:text-3xl text-on-surface">AI Roleplay Tutor</h2>
+                      <span className="px-3 py-1 rounded-full bg-secondary/10 text-secondary border border-secondary/20 text-[10px] font-bold uppercase tracking-widest">Free</span>
+                    </div>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-primary mb-3">Cantonese • Voice-Driven • Gamified</p>
+                    <p className="text-sm text-on-surface-variant font-body leading-relaxed max-w-2xl">
+                      Practice spoken Cantonese with an AI Cafe Waiter. Complete real-world missions like ordering food and drinks — no booking required, available 24/7.
+                    </p>
+                  </div>
+                  <div className="flex-shrink-0 flex items-center gap-2 text-primary group-hover:translate-x-1 transition-transform">
+                    <Sparkles size={20} />
+                    <span className="font-bold text-sm uppercase tracking-widest">Start Now</span>
+                  </div>
+                </div>
+              </div>
+            </Link>
+          </motion.section>
+
           {/* Tutor Grid */}
           <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {TUTORS.map((tutor, idx) => (
               <TutorCard key={tutor.id} tutor={tutor} idx={idx} />
             ))}
             {/* Example extra cards for layout density as per request visuals */}
-            <TutorCard key={4} tutor={{...TUTORS[0], id: 4, name: 'Lucas Moretti', dialects: 'Venetian • Medieval Italian', price: 52, image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuACU4c0wyhLyHn6SJcQdpDsySc7Z8SiAggHLsL4iLY0DwJEr0QuT5pamEODZaZdqh_yo5lwadyDgnnZYtELkZVG3jXzWLBjq6T9K2xSNAyz1UhHZ6DkXgrSnap30rhqLDKqBQjMh-a9cChA_YL3K_Ers_tALUl7_C4cau0eCjcp8VtoAhiAPBhlTKdBtU8KJuhZo6UKKDQMxgs0WlafRFYwVXfiwguP3ZHeLekq02dv9IjpuSm6tzGf5WhouGqAspVyqhSASQuA_Vkz'}} idx={3} />
-            <TutorCard key={5} tutor={{...TUTORS[1], id: 5, name: 'Sanae Tanaka', dialects: 'Kyoto Dialect (Kyo-kotoba)', price: 58, image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB5wcGSuc3RtJvlvmWvsA5yUIR9RckP94aaQtM4sGuOoGRBhvUpORpfmENqqP6RgqDubOh0mU0CuOG6a_nQM4s47rHvmK51bi84zFoctIw6Hgsx5sLZk0TVQRWbSz93ueNecHPo6V7AHnKJFGyNDCi5RTyvSpKwOsWGNMTWHJdNXBjqmHXVpZ0WUau0diUGA2JZI3jk8DCl0hrsIHQmB-j51HqEvHbgNpiyD16mZ6R96WnMlXHCz9Tt7BzICYZI-0BamYiYbbv_WG-U'}} idx={4} />
-            <TutorCard key={6} tutor={{...TUTORS[2], id: 6, name: 'Liam O\'Connor', dialects: 'Scottish Gaelic • Hebridean Dialect', price: 40, image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCnD7ML_BQhAx1NmwhlPboXjXZl_wtMDwbuIxilOVvZHlD4X68k4vMxPzhuRoNw9TWfNidh7p3980QJIb2rhs2aSYr4mqKi-RSTfawwpvhCWR0TeVPGOn0lmQ6264b1bqcK4pSNLd1a_4ym6jevYJYUUREt8CDNmkh2AaLjRYxjzMo15QSewyzDrlJpisSutqDXHGYf0Xs1eninVmbiA8ZQ6Cvcpkih4Gro1-WeG4Gzd6-czascmGMjJhpsMl1CTVZBKXaFcyuPAGPt'}} idx={5} />
+            <TutorCard key={4} tutor={{ ...TUTORS[0], id: 4, name: 'Lucas Moretti', dialects: 'Venetian • Medieval Italian', price: 52, image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuACU4c0wyhLyHn6SJcQdpDsySc7Z8SiAggHLsL4iLY0DwJEr0QuT5pamEODZaZdqh_yo5lwadyDgnnZYtELkZVG3jXzWLBjq6T9K2xSNAyz1UhHZ6DkXgrSnap30rhqLDKqBQjMh-a9cChA_YL3K_Ers_tALUl7_C4cau0eCjcp8VtoAhiAPBhlTKdBtU8KJuhZo6UKKDQMxgs0WlafRFYwVXfiwguP3ZHeLekq02dv9IjpuSm6tzGf5WhouGqAspVyqhSASQuA_Vkz' }} idx={3} />
+            <TutorCard key={5} tutor={{ ...TUTORS[1], id: 5, name: 'Sanae Tanaka', dialects: 'Kyoto Dialect (Kyo-kotoba)', price: 58, image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB5wcGSuc3RtJvlvmWvsA5yUIR9RckP94aaQtM4sGuOoGRBhvUpORpfmENqqP6RgqDubOh0mU0CuOG6a_nQM4s47rHvmK51bi84zFoctIw6Hgsx5sLZk0TVQRWbSz93ueNecHPo6V7AHnKJFGyNDCi5RTyvSpKwOsWGNMTWHJdNXBjqmHXVpZ0WUau0diUGA2JZI3jk8DCl0hrsIHQmB-j51HqEvHbgNpiyD16mZ6R96WnMlXHCz9Tt7BzICYZI-0BamYiYbbv_WG-U' }} idx={4} />
+            <TutorCard key={6} tutor={{ ...TUTORS[2], id: 6, name: 'Liam O\'Connor', dialects: 'Scottish Gaelic • Hebridean Dialect', price: 40, image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCnD7ML_BQhAx1NmwhlPboXjXZl_wtMDwbuIxilOVvZHlD4X68k4vMxPzhuRoNw9TWfNidh7p3980QJIb2rhs2aSYr4mqKi-RSTfawwpvhCWR0TeVPGOn0lmQ6264b1bqcK4pSNLd1a_4ym6jevYJYUUREt8CDNmkh2AaLjRYxjzMo15QSewyzDrlJpisSutqDXHGYf0Xs1eninVmbiA8ZQ6Cvcpkih4Gro1-WeG4Gzd6-czascmGMjJhpsMl1CTVZBKXaFcyuPAGPt' }} idx={5} />
           </section>
 
           {/* Community CTA Section */}
-          <motion.section 
+          <motion.section
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
@@ -151,10 +186,10 @@ export default function Tutors() {
 
       {/* Mobile Nav (simplified) */}
       <nav className="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center pt-2 pb-6 px-4 bg-surface/80 backdrop-blur-xl border-t border-white/5 z-50">
-         <MobileNavItem icon={<Home size={20} />} label="Home" to="/" />
-         <MobileNavItem icon={<History size={20} />} label="Scenarios" to="/scenario" />
-         <MobileNavItem icon={<Library size={20} />} label="Culture" to="/culture" />
-         <MobileNavItem icon={<GraduationCap size={20} />} label="Tutors" to="/tutors" active />
+        <MobileNavItem icon={<Home size={20} />} label="Home" to="/" />
+        <MobileNavItem icon={<History size={20} />} label="Scenarios" to="/scenario" />
+        <MobileNavItem icon={<Library size={20} />} label="Culture" to="/culture" />
+        <MobileNavItem icon={<GraduationCap size={20} />} label="Tutors" to="/tutors" active />
       </nav>
     </div>
   );
@@ -163,13 +198,12 @@ export default function Tutors() {
 // @ts-ignore - Helper function may be used in future
 function NavItem({ icon, label, to, active = false }: { icon: any, label: string, to: string, active?: boolean }) {
   return (
-    <Link 
-      to={to} 
-      className={`flex items-center gap-4 py-3 px-4 rounded-lg transition-all duration-300 active:scale-95 group ${
-        active 
-          ? 'text-primary font-bold border-r-4 border-primary bg-primary-container/10' 
+    <Link
+      to={to}
+      className={`flex items-center gap-4 py-3 px-4 rounded-lg transition-all duration-300 active:scale-95 group ${active
+          ? 'text-primary font-bold border-r-4 border-primary bg-primary-container/10'
           : 'text-on-surface-variant font-medium hover:text-on-surface hover:bg-surface-container-high/50'
-      }`}
+        }`}
     >
       <span className={active ? 'text-primary' : 'group-hover:text-primary transition-colors'}>{icon}</span>
       <span className="text-sm uppercase tracking-widest">{label}</span>
@@ -196,17 +230,17 @@ function FilterBtn({ label }: { label: string }) {
 
 function TutorCard({ tutor, idx }: { tutor: any, idx: number, key?: any }) {
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: idx * 0.1 }}
       className="glass-panel rounded-2xl overflow-hidden group shadow-lg border-white/5 hover:border-primary/20 transition-all duration-300"
     >
       <div className="relative h-56 overflow-hidden">
-        <img 
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
-          src={tutor.image} 
-          alt={tutor.name} 
+        <img
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          src={tutor.image}
+          alt={tutor.name}
         />
         {tutor.tag && (
           <div className={`absolute top-4 right-4 ${tutor.tagColor} px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest border backdrop-blur-md`}>
@@ -224,7 +258,7 @@ function TutorCard({ tutor, idx }: { tutor: any, idx: number, key?: any }) {
         </div>
         <p className="text-[10px] font-bold uppercase tracking-widest text-primary mb-4">{tutor.dialects}</p>
         <p className="text-sm text-on-surface-variant mb-8 line-clamp-2 leading-relaxed font-body">{tutor.description}</p>
-        
+
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-2 text-on-surface-variant">
             <Briefcase size={16} />

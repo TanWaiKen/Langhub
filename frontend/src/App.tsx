@@ -24,6 +24,7 @@ import Streak from './components/Streak';
 import CharacterBuilderGame from './components/CharacterBuilderGame';
 import GameSetup from './components/GameSetup';
 import PodcastPlayer from './components/PodcastPlayer';
+import RoleplayGame from './components/RoleplayGame';
 
 /**
  * Landing Page Component
@@ -75,9 +76,11 @@ export default function App() {
           <Route path="/culture" element={<CultureHub />} />
           <Route path="/culture/podcast" element={<PodcastPlayer />} />
           <Route path="/tutors" element={<Tutors />} />
+          <Route path="/tutors/roleplay" element={<RoleplayGame />} />
           <Route path="/streak" element={<Streak />} />
           <Route path="/games" element={<GameSetup />} />
           <Route path="/games/play" element={<CharacterBuilderGame />} />
+          <Route path="/games/roleplay" element={<RoleplayGame />} />
 
           {/* Fallback to landing page for undefined routes */}
           <Route path="*" element={<LandingPage />} />

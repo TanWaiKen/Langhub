@@ -5,18 +5,14 @@
 
 import { motion, AnimatePresence } from 'motion/react';
 import { 
-  LayoutDashboard, 
   Play, 
-  Mic, 
   Music,
   PlayCircle,
   Heart,
   MoreVertical,
   X,
-  History as HistoryIcon,
   Star,
   ChevronRight,
-  Share2,
   ExternalLink
 } from 'lucide-react';
 import { Link } from 'react-router-dom';

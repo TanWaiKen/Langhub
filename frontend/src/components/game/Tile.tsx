@@ -123,7 +123,7 @@ export default function Tile({ tile, state, disabled, onSelect, enterDelay }: Ti
       aria-pressed={state === 'correct'}
       className={`${baseClasses} ${stateClasses} ${disabledClasses}`}
       initial={initialAnimation}
-      animate={{ ...entranceAnimation, ...getAnimateProps() }}
+      animate={{ ...entranceAnimation, ...getAnimateProps() } as any}
       whileTap={!isDisabled && !shouldReduceMotion ? { scale: 0.95 } : undefined}
     >
       {/* Cantonese character — prominent display */}

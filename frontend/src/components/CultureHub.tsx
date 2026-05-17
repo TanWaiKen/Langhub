@@ -15,6 +15,10 @@ import {
   History,
   Play,
   ExternalLink,
+  Headphones,
+  Video,
+  Loader2,
+  XCircle,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
@@ -22,6 +26,7 @@ import DashboardNavbarLinks from './DashboardNavbarLinks';
 import Sidebar from './Sidebar';
 import type { DialectVideos, VideoItem } from '../services/videoService';
 import { fetchVideos } from '../services/videoService';
+import { createPodcast } from '../services/podcastService';
 
 /** Dialect-specific hero content */
 const HERO_CONTENT: Record<string, { title: string; subtitle: string; description: string; image: string; videoUrl: string }> = {
@@ -108,6 +113,12 @@ export default function CultureHub() {
   const [loading, setLoading] = useState(true);
   const [selectedDialect, setSelectedDialect] = useState<string>('Cantonese');
 
+  // Podcast / video generation state
+  const [podcastLoading, setPodcastLoading] = useState(false);
+  const [podcastMode, setPodcastMode] = useState<'audio' | 'video' | null>(null);
+  const [podcastError, setPodcastError] = useState<string | null>(null);
+  const [showFormatPicker, setShowFormatPicker] = useState(false);
+
   useEffect(() => {
     async function loadData() {
       setLoading(true);
@@ -117,6 +128,42 @@ export default function CultureHub() {
     }
     loadData();
   }, [selectedDialect]);
+
+  async function handleGeneratePodcast(mode: 'audio' | 'video') {
+    setShowFormatPicker(false);
+    setPodcastMode(mode);
+    setPodcastLoading(true);
+    setPodcastError(null);
+    try {
+      const result = await createPodcast(
+        {
+          learning_focus: selectedDialect + ' culture',
+          dialect: (selectedDialect === 'Cantonese' || selectedDialect === 'Mandarin')
+            ? selectedDialect as 'Cantonese' | 'Mandarin'
+            : 'Cantonese',
+          skill_level: 'beginner',
+          generate_video: mode === 'video' ? 'yes' : 'no',
+        },
+        180_000,
+      );
+      // Store result in sessionStorage then open the player in a new tab
+      sessionStorage.setItem(
+        'langhub-podcast-result',
+        JSON.stringify({
+          result,
+          mode,
+          dialect: selectedDialect,
+          skill_level: 'beginner',
+          learning_focus: selectedDialect + ' culture',
+        }),
+      );
+      window.open('/culture/podcast', '_blank');
+    } catch (e: any) {
+      setPodcastError(e.message || 'Failed to generate content');
+    } finally {
+      setPodcastLoading(false);
+    }
+  }
 
   const DIALECTS = ['Cantonese', 'Hokkien', 'Hakka', 'Teochew', 'Mandarin'];
   const hero = HERO_CONTENT[selectedDialect];
@@ -253,8 +300,139 @@ export default function CultureHub() {
               </div>
             </div>
           </div>
+
+          {/* ── Listen & Learn — AI Podcast / Video ── */}
+          <motion.section
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+            className="mb-12 glass-panel rounded-2xl p-8 border-l-4 border-tertiary bg-tertiary/5"
+          >
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+              <div className="space-y-2">
+                <div className="flex items-center gap-3">
+                  <span className="text-2xl">🎙️</span>
+                  <h3 className="font-headline text-2xl text-tertiary">Listen & Learn</h3>
+                </div>
+                <p className="text-sm text-on-surface-variant max-w-lg leading-relaxed">
+                  Generate a personalized AI podcast or video for <span className="font-bold text-on-surface">{selectedDialect}</span> culture.
+                  Opens in a new tab with live captions and a cultural etiquette guide.
+                </p>
+              </div>
+              <button
+                onClick={() => setShowFormatPicker(true)}
+                className="flex-shrink-0 flex items-center gap-3 px-8 py-4 bg-tertiary text-surface rounded-xl font-bold text-sm uppercase tracking-widest hover:brightness-110 active:scale-[0.98] transition-all shadow-lg shadow-tertiary/20"
+              >
+                <Headphones size={20} />
+                Generate Podcast / Video
+              </button>
+            </div>
+          </motion.section>
         </div>
       </main>
+
+      {/* Format Picker Modal */}
+      <AnimatePresence>
+        {showFormatPicker && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+            onClick={() => setShowFormatPicker(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="glass-panel rounded-2xl p-8 max-w-md w-full border border-white/10 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="font-headline text-2xl text-on-surface">Choose Format</h3>
+                <button onClick={() => setShowFormatPicker(false)} className="p-2 hover:bg-white/5 rounded-full transition-colors">
+                  <X size={20} className="text-on-surface-variant" />
+                </button>
+              </div>
+              <p className="text-on-surface-variant text-sm mb-8">
+                Generate personalized <span className="font-bold text-on-surface">{selectedDialect}</span> learning content. Opens in a new tab.
+              </p>
+              <div className="flex flex-col gap-4">
+                <button
+                  onClick={() => handleGeneratePodcast('audio')}
+                  className="flex items-center gap-4 p-5 rounded-xl bg-surface-container border border-outline-variant/20 hover:border-tertiary/50 hover:bg-tertiary/5 transition-all group"
+                >
+                  <div className="w-14 h-14 rounded-xl bg-tertiary/10 border border-tertiary/20 flex items-center justify-center flex-shrink-0">
+                    <Headphones size={28} className="text-tertiary" />
+                  </div>
+                  <div className="text-left">
+                    <h4 className="font-bold text-on-surface group-hover:text-tertiary transition-colors">Podcast</h4>
+                    <p className="text-xs text-on-surface-variant mt-0.5">Audio with dialogue script & live captions</p>
+                  </div>
+                </button>
+                <button
+                  onClick={() => handleGeneratePodcast('video')}
+                  className="flex items-center gap-4 p-5 rounded-xl bg-surface-container border border-outline-variant/20 hover:border-primary-container/50 hover:bg-primary-container/5 transition-all group"
+                >
+                  <div className="w-14 h-14 rounded-xl bg-primary-container/10 border border-primary-container/20 flex items-center justify-center flex-shrink-0">
+                    <Video size={28} className="text-primary-container" />
+                  </div>
+                  <div className="text-left">
+                    <h4 className="font-bold text-on-surface group-hover:text-primary-container transition-colors">Visual Focus Video</h4>
+                    <p className="text-xs text-on-surface-variant mt-0.5">Video with background visuals & audio</p>
+                  </div>
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Podcast Generating Overlay */}
+      {podcastLoading && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm"
+        >
+          <div className="glass-panel rounded-2xl p-10 text-center max-w-sm border border-white/10">
+            <Loader2 size={48} className="animate-spin text-tertiary mx-auto mb-6" />
+            <h4 className="font-bold text-on-surface text-lg mb-2">
+              Generating {podcastMode === 'video' ? 'Video' : 'Podcast'}...
+            </h4>
+            <p className="text-on-surface-variant text-sm">
+              This may take up to 90 seconds. Crafting your personalized {selectedDialect} content.
+            </p>
+          </div>
+        </motion.div>
+      )}
+
+      {/* Podcast Error */}
+      {podcastError && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+          onClick={() => setPodcastError(null)}
+        >
+          <div
+            className="bg-surface-container border border-outline-variant/30 rounded-2xl p-8 max-w-md w-full shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-full bg-red-500/10 flex items-center justify-center">
+                <XCircle size={24} className="text-red-400" />
+              </div>
+              <h3 className="text-lg font-semibold text-on-surface">Generation Failed</h3>
+            </div>
+            <p className="text-on-surface-variant text-sm leading-relaxed mb-6">{podcastError}</p>
+            <button
+              onClick={() => setPodcastError(null)}
+              className="w-full py-3 bg-primary-container text-on-primary-container rounded-xl font-bold text-sm hover:brightness-110 active:scale-[0.98] transition-all"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Mobile Nav */}
       <nav className="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center pt-2 pb-6 px-4 bg-surface/80 backdrop-blur-xl border-t border-white/5 z-50">

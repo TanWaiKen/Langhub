@@ -23,6 +23,7 @@ import Dashboard from './components/Dashboard';
 import Streak from './components/Streak';
 import CharacterBuilderGame from './components/CharacterBuilderGame';
 import GameSetup from './components/GameSetup';
+import PodcastPlayer from './components/PodcastPlayer';
 
 /**
  * Landing Page Component
@@ -72,6 +73,7 @@ export default function App() {
           <Route path="/scenario" element={<ScenarioLearning />} />
           <Route path="/scenario/quiz" element={<ScenarioQuiz />} />
           <Route path="/culture" element={<CultureHub />} />
+          <Route path="/culture/podcast" element={<PodcastPlayer />} />
           <Route path="/tutors" element={<Tutors />} />
           <Route path="/streak" element={<Streak />} />
           <Route path="/games" element={<GameSetup />} />

@@ -12,6 +12,7 @@ export interface EtiquetteSection {
 
 export interface EtiquetteResponse {
   sections: EtiquetteSection[];
+  rawGuide?: string;   // the full cultural_etiquette_guide string from the API
   error?: string;
 }
 
@@ -23,7 +24,7 @@ export async function fetchEtiquette(params: {
   learning_support_needs?: string;
   scenario_text?: string;
 }): Promise<EtiquetteResponse> {
-  const endpoint = 'https://owu2b4fzad.execute-api.us-east-1.amazonaws.com/default/cultural_etiquette';
+  const endpoint = 'https://xu5nraglng.execute-api.us-east-1.amazonaws.com/default/cultural_etiquette';
 
   const body: any = {
     dialect: params.dialect,
@@ -53,7 +54,10 @@ export async function fetchEtiquette(params: {
     }
 
     const data = await resp.json();
-    return parseEtiquetteResponse(data);
+    const parsed = parseEtiquetteResponse(data);
+    // Attach raw guide string if present
+    if (data.cultural_etiquette_guide) parsed.rawGuide = data.cultural_etiquette_guide;
+    return parsed;
   } catch (e: any) {
     if (e.name === 'AbortError') return { sections: [], error: 'Request timed out' };
     return { sections: [], error: e.message || String(e) };
@@ -61,18 +65,20 @@ export async function fetchEtiquette(params: {
 }
 
 function parseEtiquetteResponse(data: any): EtiquetteResponse {
-  // The API may return a result string or structured data
+  // New API format: { dialect, cultural_etiquette_guide: "..." }
+  if (data.cultural_etiquette_guide && typeof data.cultural_etiquette_guide === 'string') {
+    return parseMarkdownEtiquette(data.cultural_etiquette_guide);
+  }
+  // Legacy: result string
   if (data.result && typeof data.result === 'string') {
     return parseMarkdownEtiquette(data.result);
   }
   if (data.sections && Array.isArray(data.sections)) {
     return { sections: data.sections };
   }
-  // Try to parse from any text content
   if (typeof data === 'string') {
     return parseMarkdownEtiquette(data);
   }
-  // If data has any string field, try to parse it
   for (const key of Object.keys(data)) {
     if (typeof data[key] === 'string' && data[key].length > 50) {
       return parseMarkdownEtiquette(data[key]);
@@ -82,94 +88,105 @@ function parseEtiquetteResponse(data: any): EtiquetteResponse {
 }
 
 function parseMarkdownEtiquette(text: string): EtiquetteResponse {
+  // Strip the header line "🎭 CULTURAL ETIQUETTE GUIDE"
+  const cleaned = text.replace(/^.*CULTURAL ETIQUETTE GUIDE.*$/m, '').trim();
+
+  // The API returns numbered items: "1. **Title**\n   - body text"
+  // Split on numbered list entries: lines starting with a digit + dot
+  const itemRegex = /^\d+\.\s+/m;
+  if (itemRegex.test(cleaned)) {
+    const sections: EtiquetteSection[] = [];
+    // Split by numbered entries
+    const chunks = cleaned.split(/\n(?=\d+\.\s+)/).filter(c => c.trim());
+
+    for (let i = 0; i < chunks.length; i++) {
+      const chunk = chunks[i].trim();
+      // Extract title: "1. **Title**" or "1. Title"
+      const titleMatch = chunk.match(/^\d+\.\s+\*{0,2}([^*\n]+?)\*{0,2}(?:\s*[-–].*)?$/m);
+      const title = titleMatch
+        ? titleMatch[1].replace(/\*/g, '').trim()
+        : `Tip ${i + 1}`;
+
+      // Collect bullet lines
+      const bulletLines = chunk
+        .split('\n')
+        .slice(1) // skip the title line
+        .map(l => l.replace(/^[-•*]\s*/, '').replace(/\*\*/g, '').trim())
+        .filter(l => l.length > 0);
+
+      // Split bullets into do / don't by keyword
+      const doLines: string[] = [];
+      const dontLines: string[] = [];
+      for (const line of bulletLines) {
+        const lower = line.toLowerCase();
+        if (lower.includes("don't") || lower.includes('avoid') || lower.includes('never') || lower.includes('refrain')) {
+          dontLines.push(line);
+        } else {
+          doLines.push(line);
+        }
+      }
+
+      // If no clear split, put first half in do, second in don't
+      if (doLines.length === 0 && dontLines.length === 0 && bulletLines.length > 0) {
+        const mid = Math.ceil(bulletLines.length / 2);
+        doLines.push(...bulletLines.slice(0, mid));
+        dontLines.push(...bulletLines.slice(mid));
+      }
+
+      sections.push({
+        title,
+        level: `Level ${i + 1}`,
+        doText: doLines.join(' ') || 'Follow local customs respectfully.',
+        dontText: dontLines.join(' ') || 'Be mindful of local customs and traditions.',
+      });
+    }
+
+    if (sections.length > 0) return { sections: sections.slice(0, 4) };
+  }
+
+  // Fallback: markdown headers
   const sections: EtiquetteSection[] = [];
   const lines = text.split('\n');
   let currentTitle = '';
-  let doTexts: string[] = [];
-  let dontTexts: string[] = [];
-  let generalTexts: string[] = [];
+  let bodyLines: string[] = [];
+
+  const flush = () => {
+    if (!currentTitle) return;
+    const doLines: string[] = [];
+    const dontLines: string[] = [];
+    for (const l of bodyLines) {
+      const clean = l.replace(/\*\*/g, '').trim();
+      if (!clean) continue;
+      const lower = clean.toLowerCase();
+      if (lower.includes("don't") || lower.includes('avoid') || lower.includes('never')) {
+        dontLines.push(clean);
+      } else {
+        doLines.push(clean);
+      }
+    }
+    const mid = Math.ceil(bodyLines.length / 2);
+    sections.push({
+      title: currentTitle.replace(/\*/g, ''),
+      level: `Level ${sections.length + 1}`,
+      doText: doLines.join(' ') || bodyLines.slice(0, mid).join(' ') || 'Follow local customs.',
+      dontText: dontLines.join(' ') || bodyLines.slice(mid).join(' ') || 'Be mindful of local customs.',
+    });
+  };
 
   for (const line of lines) {
     const trimmed = line.trim();
-    if (!trimmed) continue;
-
+    if (!trimmed || trimmed.match(/^🎭/)) continue;
     if (trimmed.match(/^#{1,3}\s+/)) {
-      // Save previous section
-      if (currentTitle) {
-        sections.push(buildSection(currentTitle, doTexts, dontTexts, generalTexts, sections.length));
-      }
-      currentTitle = trimmed.replace(/^#+\s+/, '');
-      doTexts = [];
-      dontTexts = [];
-      generalTexts = [];
-    } else if (
-      trimmed.toLowerCase().includes('do:') ||
-      trimmed.toLowerCase().includes('✓') ||
-      trimmed.toLowerCase().match(/^[-•]\s*do\b/) ||
-      trimmed.toLowerCase().startsWith('yes:') ||
-      trimmed.toLowerCase().includes('recommended') ||
-      trimmed.toLowerCase().includes('appropriate')
-    ) {
-      doTexts.push(trimmed.replace(/^[-•✓*]\s*(do:?\s*|yes:?\s*)?/i, ''));
-    } else if (
-      trimmed.toLowerCase().includes("don't") ||
-      trimmed.toLowerCase().includes('✗') ||
-      trimmed.toLowerCase().includes('avoid') ||
-      trimmed.toLowerCase().includes('never') ||
-      trimmed.toLowerCase().includes('inappropriate') ||
-      trimmed.toLowerCase().match(/^[-•]\s*don/)
-    ) {
-      dontTexts.push(trimmed.replace(/^[-•✗*]\s*(don'?t:?\s*)?/i, ''));
-    } else if (trimmed.startsWith('-') || trimmed.startsWith('•') || trimmed.startsWith('*')) {
-      generalTexts.push(trimmed.replace(/^[-•*]\s*/, ''));
+      flush();
+      currentTitle = trimmed.replace(/^#+\s+/, '').replace(/\*/g, '');
+      bodyLines = [];
     } else if (currentTitle) {
-      generalTexts.push(trimmed);
+      bodyLines.push(trimmed.replace(/^[-•*]\s*/, ''));
     }
   }
-
-  // Save last section
-  if (currentTitle) {
-    sections.push(buildSection(currentTitle, doTexts, dontTexts, generalTexts, sections.length));
-  }
-
-  // If no sections were parsed from headers, try splitting by numbered items or paragraphs
-  if (sections.length === 0 && text.length > 100) {
-    const paragraphs = text.split(/\n\n+/).filter(p => p.trim().length > 20);
-    for (let i = 0; i < Math.min(paragraphs.length, 3); i++) {
-      const para = paragraphs[i].trim();
-      sections.push({
-        title: `Cultural Insight ${i + 1}`,
-        level: `Level ${i + 1}`,
-        doText: para.slice(0, 200),
-        dontText: paragraphs[i + 1]?.trim().slice(0, 200) || 'Be mindful of local customs and traditions.',
-      });
-    }
-  }
+  flush();
 
   return { sections: sections.length > 0 ? sections.slice(0, 4) : getDefaultSections() };
-}
-
-function buildSection(title: string, doTexts: string[], dontTexts: string[], generalTexts: string[], idx: number): EtiquetteSection {
-  let doText = doTexts.join(' ').trim();
-  let dontText = dontTexts.join(' ').trim();
-
-  // If we only have general texts, split them into do/don't
-  if (!doText && !dontText && generalTexts.length > 0) {
-    const mid = Math.ceil(generalTexts.length / 2);
-    doText = generalTexts.slice(0, mid).join(' ');
-    dontText = generalTexts.slice(mid).join(' ') || 'Be mindful of local customs.';
-  } else if (!doText && generalTexts.length > 0) {
-    doText = generalTexts.join(' ');
-  } else if (!dontText && generalTexts.length > 0) {
-    dontText = generalTexts.join(' ');
-  }
-
-  return {
-    title,
-    level: `Level ${idx + 1}`,
-    doText: doText || 'Follow local customs respectfully.',
-    dontText: dontText || 'Avoid assumptions about cultural practices.',
-  };
 }
 
 function getDefaultSections(): EtiquetteSection[] {

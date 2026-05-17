@@ -20,8 +20,11 @@
  * ─────────────────────────────────────────────────────────────
  */
 
-const API_URL =
-  "https://ezjwdrguw5.execute-api.us-east-1.amazonaws.com/default/createPodcast";
+const API_URL_AUDIO =
+  "https://ivwm64zn4i.execute-api.us-east-1.amazonaws.com/default/createPodcast";
+
+const API_URL_VIDEO =
+  "https://gpw70fps07.execute-api.us-east-1.amazonaws.com/default/createVideo";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -77,21 +80,32 @@ export type CreatePodcastResponse = CreatePodcastSuccess | CreatePodcastError;
  */
 export async function createPodcast(
   params: CreatePodcastRequest,
-  timeout = 120_000
+  timeout = 60_000
 ): Promise<CreatePodcastSuccess> {
   if (!params.learning_focus?.trim()) {
     throw new Error("learning_focus is required and cannot be empty.");
   }
+
+  // Use separate endpoints for audio vs video
+  const isVideo = params.generate_video === 'yes';
+  const apiUrl = isVideo ? API_URL_VIDEO : API_URL_AUDIO;
+
+  // Build request body — video endpoint doesn't need generate_video flag
+  const body: any = {
+    learning_focus: params.learning_focus,
+    dialect: params.dialect || 'Cantonese',
+    skill_level: params.skill_level || 'beginner',
+  };
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeout);
 
   let response: Response;
   try {
-    response = await fetch(API_URL, {
+    response = await fetch(apiUrl, {
       method:  "POST",
       headers: { "Content-Type": "application/json" },
-      body:    JSON.stringify(params),
+      body:    JSON.stringify(body),
       signal:  controller.signal,
     });
   } catch (err) {

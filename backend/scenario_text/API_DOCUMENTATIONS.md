@@ -1,6 +1,6 @@
 # createPodcast API Documentation
 
-**Endpoint:** `https://a9gduzfmbd.execute-api.us-east-1.amazonaws.com/default/createPodcast`  
+**Endpoint:** `https://ivwm64zn4i.execute-api.us-east-1.amazonaws.com/default/createPodcast`  
 **Method:** `POST`  
 **Content-Type:** `application/json`
 
@@ -32,14 +32,15 @@ The final MP3 and script JSON are uploaded to S3. Presigned URLs (valid for 1 ho
 
 ### Parameters
 
-| Parameter        | Type   | Required | Default      | Description |
-|------------------|--------|----------|--------------|-------------|
-| `learning_focus` | string | **Yes**  | —            | The topic/scenario for the podcast (e.g. `"kopitiam culture"`, `"ordering dim sum"`, `"taking the LRT"`) |
-| `dialect`        | string | No       | `"Cantonese"` | The dialect to generate. Supported: `"Cantonese"`, `"Mandarin"` |
-| `skill_level`    | string | No       | `"beginner"` | Learner level. Supported: `"beginner"`, `"intermediate"`, `"advanced"` |
-| `generate_video` | string | No       | `"no"`       | If `"yes"`, merges the audio with a background video (subway_run.mp4) and returns an MP4 |
+| Parameter        | Type   | Required | Default       | Description                                                                                              |
+| ---------------- | ------ | -------- | ------------- | -------------------------------------------------------------------------------------------------------- |
+| `learning_focus` | string | **Yes**  | —             | The topic/scenario for the podcast (e.g. `"kopitiam culture"`, `"ordering dim sum"`, `"taking the LRT"`) |
+| `dialect`        | string | No       | `"Cantonese"` | The dialect to generate. Supported: `"Cantonese"`, `"Mandarin"`                                          |
+| `skill_level`    | string | No       | `"beginner"`  | Learner level. Supported: `"beginner"`, `"intermediate"`, `"advanced"`                                   |
+| `generate_video` | string | No       | `"no"`        | If `"yes"`, merges the audio with a background video (subway_run.mp4) and returns an MP4                 |
 
 ### `learning_focus` examples
+
 - `"kopitiam culture"`
 - `"ordering dim sum at a restaurant"`
 - `"shopping at a wet market"`
@@ -70,13 +71,13 @@ The final MP3 and script JSON are uploaded to S3. Presigned URLs (valid for 1 ho
 }
 ```
 
-| Field        | Type   | Description |
-|--------------|--------|-------------|
-| `status`     | string | `"success"` |
-| `job_id`     | string | Unique 12-char hex ID for this generation job |
-| `s3_url`     | string | Presigned URL to stream/download the media (expires in 1h) |
-| `script`     | array  | Full script inline (array of objects with `segment`, `speaker`, `script`, `start_time`, `end_time`) |
-| `segments`   | number | Number of dialogue segments in the podcast |
+| Field      | Type   | Description                                                                                         |
+| ---------- | ------ | --------------------------------------------------------------------------------------------------- |
+| `status`   | string | `"success"`                                                                                         |
+| `job_id`   | string | Unique 12-char hex ID for this generation job                                                       |
+| `s3_url`   | string | Presigned URL to stream/download the media (expires in 1h)                                          |
+| `script`   | array  | Full script inline (array of objects with `segment`, `speaker`, `script`, `start_time`, `end_time`) |
+| `segments` | number | Number of dialogue segments in the podcast                                                          |
 
 ### Error — `400 Bad Request`
 
@@ -165,7 +166,7 @@ const API_URL =
   "https://ezjwdrguw5.execute-api.us-east-1.amazonaws.com/default/createPodcast";
 
 export async function createPodcast(
-  params: CreatePodcastRequest
+  params: CreatePodcastRequest,
 ): Promise<CreatePodcastResponse> {
   const response = await fetch(API_URL, {
     method: "POST",
@@ -175,7 +176,8 @@ export async function createPodcast(
     body: JSON.stringify(params),
   });
 
-  const data: CreatePodcastResponse | CreatePodcastError = await response.json();
+  const data: CreatePodcastResponse | CreatePodcastError =
+    await response.json();
 
   if (!response.ok || data.status === "error") {
     throw new Error((data as CreatePodcastError).message ?? "Unknown error");
@@ -192,51 +194,74 @@ export async function createPodcast(
 
 import { useState, useRef } from "react";
 import { createPodcast } from "@/lib/podcastApi";
-import type { CreatePodcastRequest, CreatePodcastResponse, ScriptSegment } from "@/types/podcast";
+import type {
+  CreatePodcastRequest,
+  CreatePodcastResponse,
+  ScriptSegment,
+} from "@/types/podcast";
 
-function PlayerWithCaptions({ url, script, isVideo }: { url: string; script: ScriptSegment[]; isVideo: boolean }) {
+function PlayerWithCaptions({
+  url,
+  script,
+  isVideo,
+}: {
+  url: string;
+  script: ScriptSegment[];
+  isVideo: boolean;
+}) {
   const [currentTime, setCurrentTime] = useState(0);
 
   // Find the active caption based on the current video/audio time
   const activeSegment = script.find(
-    (s) => currentTime >= s.start_time && currentTime <= s.end_time
+    (s) => currentTime >= s.start_time && currentTime <= s.end_time,
   );
 
   return (
-    <div style={{ position: "relative", width: "320px", background: "#000", borderRadius: "8px", overflow: "hidden" }}>
+    <div
+      style={{
+        position: "relative",
+        width: "320px",
+        background: "#000",
+        borderRadius: "8px",
+        overflow: "hidden",
+      }}
+    >
       {isVideo ? (
-        <video 
-          controls 
-          src={url} 
-          width="100%" 
-          onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)} 
+        <video
+          controls
+          src={url}
+          width="100%"
+          onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
         />
       ) : (
-        <audio 
-          controls 
-          src={url} 
+        <audio
+          controls
+          src={url}
           style={{ width: "100%" }}
-          onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)} 
+          onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
         />
       )}
-      
+
       {/* Dynamic Caption Overlay */}
       {activeSegment && (
-        <div style={{
-          position: "absolute",
-          bottom: isVideo ? "60px" : "10px", // Push up above video controls
-          left: "5%",
-          width: "90%",
-          textAlign: "center",
-          background: "rgba(0, 0, 0, 0.7)",
-          color: "white",
-          padding: "8px",
-          borderRadius: "4px",
-          fontFamily: "sans-serif",
-          fontSize: "14px",
-          pointerEvents: "none"
-        }}>
-          <strong style={{ color: "#4ade80" }}>{activeSegment.speaker}:</strong><br/>
+        <div
+          style={{
+            position: "absolute",
+            bottom: isVideo ? "60px" : "10px", // Push up above video controls
+            left: "5%",
+            width: "90%",
+            textAlign: "center",
+            background: "rgba(0, 0, 0, 0.7)",
+            color: "white",
+            padding: "8px",
+            borderRadius: "4px",
+            fontFamily: "sans-serif",
+            fontSize: "14px",
+            pointerEvents: "none",
+          }}
+        >
+          <strong style={{ color: "#4ade80" }}>{activeSegment.speaker}:</strong>
+          <br />
           {activeSegment.script}
         </div>
       )}
@@ -273,7 +298,15 @@ export function PodcastGenerator() {
 
   return (
     <div>
-      <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "10px", maxWidth: "320px" }}>
+      <form
+        onSubmit={handleSubmit}
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: "10px",
+          maxWidth: "320px",
+        }}
+      >
         <input
           type="text"
           placeholder="Learning focus (e.g. kopitiam culture)"
@@ -281,16 +314,29 @@ export function PodcastGenerator() {
           onChange={(e) => setForm({ ...form, learning_focus: e.target.value })}
           required
         />
-        <select value={form.dialect} onChange={(e) => setForm({ ...form, dialect: e.target.value as any })}>
+        <select
+          value={form.dialect}
+          onChange={(e) => setForm({ ...form, dialect: e.target.value as any })}
+        >
           <option value="Cantonese">Cantonese</option>
           <option value="Mandarin">Mandarin</option>
         </select>
-        <select value={form.skill_level} onChange={(e) => setForm({ ...form, skill_level: e.target.value as any })}>
+        <select
+          value={form.skill_level}
+          onChange={(e) =>
+            setForm({ ...form, skill_level: e.target.value as any })
+          }
+        >
           <option value="beginner">Beginner</option>
           <option value="intermediate">Intermediate</option>
           <option value="advanced">Advanced</option>
         </select>
-        <select value={form.generate_video} onChange={(e) => setForm({ ...form, generate_video: e.target.value as any })}>
+        <select
+          value={form.generate_video}
+          onChange={(e) =>
+            setForm({ ...form, generate_video: e.target.value as any })
+          }
+        >
           <option value="no">Audio Only</option>
           <option value="yes">Video (Subway Run)</option>
         </select>
@@ -304,15 +350,17 @@ export function PodcastGenerator() {
       {result && (
         <div style={{ marginTop: "20px" }}>
           <p>✅ Podcast ready! {result.segments} segments</p>
-          
-          <PlayerWithCaptions 
-            url={result.s3_url} 
-            script={result.script} 
-            isVideo={form.generate_video === "yes"} 
+
+          <PlayerWithCaptions
+            url={result.s3_url}
+            script={result.script}
+            isVideo={form.generate_video === "yes"}
           />
 
           <div style={{ marginTop: "1rem" }}>
-            <a href={result.s3_url} download>Download Media</a>
+            <a href={result.s3_url} download>
+              Download Media
+            </a>
           </div>
         </div>
       )}

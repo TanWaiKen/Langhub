@@ -3,8 +3,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState } from 'react';
-import { motion } from 'motion/react';
+import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import Sidebar from './Sidebar';
 import DashboardNavbarLinks from './DashboardNavbarLinks';
 
@@ -19,8 +21,9 @@ const WEEK_DAYS = [
 ];
 
 const QUESTS = [
-  { title: 'Earn 10 XP', subtitle: 'Dialect Practice', progress: 10, total: 10, claimable: true },
-  { title: 'Complete 3 Lessons', subtitle: '0/3 Remaining', progress: 1, total: 3, claimable: false },
+  { id: 'q1', title: 'Earn 10 XP', subtitle: 'Dialect Practice', progress: 10, total: 10, claimable: true, icon: 'bolt' },
+  { id: 'q2', title: 'Complete 3 Lessons', subtitle: '1/3 Remaining', progress: 1, total: 3, claimable: false, icon: 'translate' },
+  { id: 'q4', title: 'Learn 5 New Words', subtitle: '2/5 Remaining', progress: 2, total: 5, claimable: false, icon: 'spellcheck' },
 ];
 
 const LEADERBOARD = [
@@ -56,6 +59,14 @@ export default function Streak() {
         </div>
 
         <div className="relative z-10 max-w-[1280px] mx-auto">
+          {/* Back to Dashboard */}
+          <div className="mb-6">
+            <Link to="/dashboard" className="inline-flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors group">
+              <ArrowLeft size={18} className="group-hover:-translate-x-1 transition-transform" />
+              <span className="text-[12px] leading-[16px] tracking-[0.05em] font-bold uppercase">Back to Dashboard</span>
+            </Link>
+          </div>
+
           {/* Toggle Switch */}
           <div className="flex justify-center mb-10">
             <div className="bg-surface-container-high p-1.5 rounded-full flex gap-1">
@@ -109,7 +120,26 @@ function StreakView() {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="glass-panel rounded-xl p-8 flex flex-col items-center shadow-[inset_0_0_10px_rgba(226,114,91,0.1)]">
             <div className="relative w-40 h-40 mb-6 flex items-center justify-center">
               <div className="absolute inset-0 bg-primary/10 rounded-full blur-3xl animate-pulse" />
-              <span className="text-[100px] leading-none relative z-10">🔥</span>
+              <motion.span
+                className="text-[100px] leading-none relative z-10"
+                animate={{
+                  scale: [1, 1.08, 1.02, 1.06, 1],
+                  rotate: [0, -3, 3, -2, 0],
+                  filter: [
+                    'drop-shadow(0 0 15px rgba(226,114,91,0.6))',
+                    'drop-shadow(0 0 30px rgba(226,114,91,0.9))',
+                    'drop-shadow(0 0 20px rgba(240,193,44,0.7))',
+                    'drop-shadow(0 0 25px rgba(226,114,91,0.8))',
+                    'drop-shadow(0 0 15px rgba(226,114,91,0.6))',
+                  ],
+                }}
+                transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+              >🔥</motion.span>
+              <motion.div
+                className="absolute inset-0 rounded-full"
+                animate={{ boxShadow: ['0 0 40px rgba(226,114,91,0.2)', '0 0 80px rgba(226,114,91,0.4)', '0 0 40px rgba(226,114,91,0.2)'] }}
+                transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+              />
             </div>
             <div className="text-center mb-10">
               <h4 className="font-headline text-[80px] leading-none text-on-surface font-bold">95</h4>
@@ -175,58 +205,137 @@ function StreakView() {
             </div>
           </div>
           {QUESTS.map((quest, idx) => (
-            <motion.div key={idx} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 + idx * 0.1 }} className={`glass-panel rounded-xl p-6 ${quest.claimable ? 'border-l-4 border-l-secondary' : 'opacity-60'}`}>
-              <div className="flex justify-between items-start mb-4">
-                <div className="flex items-center gap-3">
-                  <div className={`w-10 h-10 ${quest.claimable ? 'bg-secondary/20' : 'bg-surface-variant'} flex items-center justify-center rounded-lg`}>
-                    <span className={`material-symbols-outlined ${quest.claimable ? 'text-secondary' : 'text-outline'}`} style={quest.claimable ? { fontVariationSettings: "'FILL' 1" } : {}}>{quest.claimable ? 'bolt' : 'translate'}</span>
-                  </div>
-                  <div>
-                    <p className="text-[20px] leading-[28px] font-semibold text-on-surface">{quest.title}</p>
-                    <p className="text-[12px] tracking-[0.05em] font-bold text-on-surface-variant">{quest.subtitle}</p>
-                  </div>
-                </div>
-              </div>
-              <div className="mb-4">
-                <div className="flex justify-between text-[12px] tracking-[0.05em] font-bold mb-2">
-                  <span>Progress</span>
-                  <span className={quest.claimable ? 'text-secondary' : 'text-on-surface-variant'}>{quest.progress} / {quest.total}</span>
-                </div>
-                <div className="h-2 w-full bg-surface-variant rounded-full overflow-hidden">
-                  <div className={`h-full rounded-full ${quest.claimable ? 'bg-secondary-container' : 'bg-tertiary-container'}`} style={{ width: `${(quest.progress / quest.total) * 100}%` }} />
-                </div>
-              </div>
-              {quest.claimable && <button className="w-full py-2.5 bg-secondary text-on-secondary font-bold rounded-lg hover:opacity-90 transition-opacity text-sm">CLAIM REWARD</button>}
-            </motion.div>
+            <QuestCard key={quest.id} quest={quest} delay={0.2 + idx * 0.1} />
           ))}
-          <div className="glass-panel rounded-xl p-8 border-dashed border-2 border-outline-variant/30 flex flex-col items-center justify-center text-center">
-            <div className="w-12 h-12 bg-surface-container-high rounded-full flex items-center justify-center mb-4"><span className="material-symbols-outlined text-outline">lock</span></div>
-            <p className="text-[16px] leading-[24px] text-on-surface-variant">More quests unlock soon</p>
-            <p className="text-[12px] tracking-[0.05em] font-bold text-outline mt-1 uppercase">Next Refresh: 12:00 AM</p>
-          </div>
-          <div className="mt-4 p-6 rounded-xl bg-gradient-to-br from-tertiary-container/20 to-transparent border border-tertiary/20">
-            <div className="flex items-center gap-3 mb-3">
-              <span className="material-symbols-outlined text-tertiary">auto_awesome</span>
-              <h5 className="text-[20px] leading-[28px] font-semibold text-tertiary">AI Insight</h5>
-            </div>
-            <p className="text-[16px] leading-[24px] text-on-surface">Your pronunciation of 'Lim-peh' has improved by 24% this week. Keep focus on the tonal shifts.</p>
-          </div>
+          <LockedQuestCard />
         </div>
       </div>
+
+      {/* Personal Records */}
+      <section className="mt-8">
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="font-headline text-[28px] leading-[36px] font-medium text-on-surface">Personal Records</h2>
+          <button className="text-primary text-[11px] font-bold uppercase tracking-widest hover:underline transition-all">View All History</button>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="glass-panel rounded-xl p-5 relative group hover:bg-surface-container-high transition-colors cursor-pointer">
+            <span className="material-symbols-outlined text-tertiary mb-3 text-[28px]">military_tech</span>
+            <div className="font-headline text-[24px] text-on-surface group-hover:text-primary transition-colors">#14</div>
+            <div className="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider opacity-70">Highest League</div>
+          </div>
+          <div className="glass-panel rounded-xl p-5 relative group hover:bg-surface-container-high transition-colors cursor-pointer">
+            <span className="material-symbols-outlined text-secondary mb-3 text-[28px]">verified</span>
+            <div className="font-headline text-[24px] text-on-surface group-hover:text-primary transition-colors">33</div>
+            <div className="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider opacity-70">Perfect Lessons</div>
+          </div>
+          <div className="glass-panel rounded-xl p-5 relative group hover:bg-surface-container-high transition-colors cursor-pointer">
+            <span className="material-symbols-outlined text-primary-container mb-3 text-[28px]">bolt</span>
+            <div className="font-headline text-[24px] text-on-surface group-hover:text-primary transition-colors">1,026</div>
+            <div className="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider opacity-70">Most XP</div>
+          </div>
+          <div className="glass-panel rounded-xl p-5 relative group hover:bg-surface-container-high transition-colors cursor-pointer">
+            <span className="material-symbols-outlined text-tertiary mb-3 text-[28px]">timeline</span>
+            <div className="font-headline text-[24px] text-on-surface group-hover:text-primary transition-colors">43</div>
+            <div className="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider opacity-70">Longest Streak</div>
+          </div>
+        </div>
+      </section>
+
+      {/* Heritage Awards Gallery */}
+      <section className="mt-8 pb-10">
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="font-headline text-[28px] leading-[36px] font-medium text-on-surface">Heritage Awards Gallery</h2>
+          <span className="bg-surface-container px-3 py-1 rounded-full text-[10px] text-on-surface-variant border border-white/5 font-bold uppercase tracking-widest">2 / 12 UNLOCKED</span>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          {/* Award 1: Unlocked */}
+          <div className="flex flex-col items-center gap-4 glass-panel p-6 rounded-2xl border-primary/20 hover:border-primary/40 transition-all cursor-pointer">
+            <div className="relative">
+              <div className="w-28 h-28 rounded-full border-2 border-primary-container p-1.5 bg-surface-container-lowest shadow-2xl">
+                <div className="w-full h-full rounded-full overflow-hidden border border-primary/30">
+                  <img alt="Scholar Badge" className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDQrvNWU4M8whUbxyJZJJPat5AGs4avnnX_aCZ45qAjFRaw3CwxCe2IMy3RXKJCvAHER3RJQKWFyI6zvyySTulVM0y6YQH9DLwosKiarXHloHjPaniDVcgnYrc7DMAySXVnGgbiodt8njDoed9wKclM8PU02G9Uce26ZxwalRY2JIsRDGfaDRuCtFEgPa8BHq1NbImcQFQsj7LGCwpYJ0SvvOOrBAm4uNjpJMU6Tob3RR2VispRnoJ4xLtR_5eGNa3QHm6665MXGthf" />
+                </div>
+              </div>
+              <div className="absolute -bottom-1 -right-1 bg-primary text-on-primary-container rounded-full w-7 h-7 flex items-center justify-center border-4 border-surface-container shadow-lg">
+                <span className="material-symbols-outlined text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>check</span>
+              </div>
+            </div>
+            <div className="text-center">
+              <div className="font-headline text-[18px] text-on-surface">The Scholar</div>
+              <div className="text-[11px] font-bold text-primary uppercase tracking-widest mt-1">Level 5 Mastery</div>
+            </div>
+          </div>
+
+          {/* Award 2: Unlocked */}
+          <div className="flex flex-col items-center gap-4 glass-panel p-6 rounded-2xl border-secondary/20 hover:border-secondary/40 transition-all cursor-pointer">
+            <div className="relative">
+              <div className="w-28 h-28 rounded-full border-2 border-secondary p-1.5 bg-surface-container-lowest shadow-2xl">
+                <div className="w-full h-full rounded-full overflow-hidden border border-secondary/30">
+                  <img alt="Artisan Badge" className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD-oNg9WHC4gKDHhMA5MmM80XurEu9W43d4RC3bZsImWqhu7d3ihpgc90bNKuELyHzRszT_i97W4_boETuciBcs3wS6Uhpf29N411yVccnr0oESEFY5IBkC8Gu6bDG90Bi1_sPO8RkcWS71ZNQxxErGXAHNZ5EZ1HLsVQwyvyFtJPO0QBMUjaUuBbYqijzeOQu5HBW_iWiTE90m0KXJv_nv4oiLwuVpV-hn-CnDkd5vWTALNwXovR3IfCYBfap1XspBT0xs5oQDGh-O" />
+                </div>
+              </div>
+              <div className="absolute -bottom-1 -right-1 bg-secondary text-on-secondary rounded-full w-7 h-7 flex items-center justify-center border-4 border-surface-container shadow-lg">
+                <span className="material-symbols-outlined text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>check</span>
+              </div>
+            </div>
+            <div className="text-center">
+              <div className="font-headline text-[18px] text-on-surface">The Artisan</div>
+              <div className="text-[11px] font-bold text-secondary uppercase tracking-widest mt-1">30 Perfect Days</div>
+            </div>
+          </div>
+
+          {/* Award 3: Locked */}
+          <div className="flex flex-col items-center gap-4 glass-panel p-6 rounded-2xl opacity-40 hover:opacity-60 transition-all cursor-not-allowed">
+            <div className="relative">
+              <div className="w-28 h-28 rounded-full border-2 border-on-surface-variant/20 p-1.5 bg-surface-container-lowest grayscale">
+                <div className="w-full h-full rounded-full overflow-hidden border border-on-surface-variant/10">
+                  <img alt="Performer Badge" className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAO43MiRm6McWi47-aoe_5V9nuRbwOT2dgAwpJn_e4F0gTGUJqwXZQae-Wh7-WUUrXrR7wKZPEJj6d0tlIt8KHvpZzXm4XjXo7KxB3tEBzS_tcDlztI9UR_uEVIRNG1yi6NnSkCVDNClJF5GFdi-IhRW8fkS-MPjDJAP40x8b41jCzPPJnEd0pqucA5HkSMbIw6aI-yV7B-bNZnQ_92CLGUyHHzIRxOvxkEFMN3waQrie6tbaV0ERixN-zGsKkTtVJZPKrpf9bFFOWg" />
+                </div>
+              </div>
+              <div className="absolute -bottom-1 -right-1 bg-surface-container-highest text-on-surface-variant rounded-full w-7 h-7 flex items-center justify-center border-4 border-surface-container">
+                <span className="material-symbols-outlined text-[14px]">lock</span>
+              </div>
+            </div>
+            <div className="text-center">
+              <div className="font-headline text-[18px] text-on-surface-variant">The Performer</div>
+              <div className="text-[10px] font-bold text-on-surface-variant/50 uppercase tracking-widest mt-1">Speak 1000 Words</div>
+            </div>
+          </div>
+
+          {/* Award 4: Locked */}
+          <div className="flex flex-col items-center gap-4 glass-panel p-6 rounded-2xl opacity-40 hover:opacity-60 transition-all cursor-not-allowed">
+            <div className="relative">
+              <div className="w-28 h-28 rounded-full border-2 border-on-surface-variant/20 p-1.5 bg-surface-container-lowest grayscale">
+                <div className="w-full h-full rounded-full overflow-hidden border border-on-surface-variant/10">
+                  <img alt="Sage Badge" className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCNS8ATw3229J1gPf8LhtpGF94THf39Y7l-M03Th6ZEs_Nqp6AK_kwfq8UucRhCCybOCFA9sDxfYqmnMCs41POFWwdmRubJJQEYOfJl3K7TuvhYV58diNKKnZWWu2ieB-1is3lRrxA4BkjKYlfLcmGer9jq-M5IGN7Vew9gLmXwFxpeX1iN9iUooIdvo8ZPH-8XhH4Jk0-IKSB5kYyXgFto6PtJ6fHf7NDtHTYzX_kj0cVgLZJFOoPQfuzlyx8xJvnGkhbWdxZOU4we" />
+                </div>
+              </div>
+              <div className="absolute -bottom-1 -right-1 bg-surface-container-highest text-on-surface-variant rounded-full w-7 h-7 flex items-center justify-center border-4 border-surface-container">
+                <span className="material-symbols-outlined text-[14px]">lock</span>
+              </div>
+            </div>
+            <div className="text-center">
+              <div className="font-headline text-[18px] text-on-surface-variant">The Sage</div>
+              <div className="text-[10px] font-bold text-on-surface-variant/50 uppercase tracking-widest mt-1">Complete 365 Days</div>
+            </div>
+          </div>
+        </div>
+      </section>
     </>
   );
 }
 
 function LeaderboardView() {
-  const [timeFilter, setTimeFilter] = useState<'daily' | 'monthly'>('monthly');
-
   return (
     <>
-      {/* Time Toggle */}
-      <div className="flex justify-center mb-12">
-        <div className="bg-surface-container-high p-1 rounded-full flex gap-1">
-          <button onClick={() => setTimeFilter('daily')} className={`px-8 py-2 rounded-full text-sm font-bold transition-colors ${timeFilter === 'daily' ? 'bg-primary-container text-on-primary-container shadow-lg' : 'text-on-surface-variant hover:text-on-surface'}`}>Daily</button>
-          <button onClick={() => setTimeFilter('monthly')} className={`px-8 py-2 rounded-full text-sm font-bold transition-colors ${timeFilter === 'monthly' ? 'bg-primary-container text-on-primary-container shadow-lg' : 'text-on-surface-variant hover:text-on-surface'}`}>Monthly</button>
+      {/* Title */}
+      <div className="flex justify-between items-end mb-10">
+        <h3 className="font-headline text-[32px] leading-[40px] font-medium text-on-surface border-l-4 border-secondary pl-6">
+          Leaderboard
+        </h3>
+        <div className="flex items-center gap-2 text-secondary">
+          <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>emoji_events</span>
+          <span className="text-[12px] leading-[16px] tracking-[0.05em] font-bold">MONTHLY RANKINGS</span>
         </div>
       </div>
 
@@ -303,5 +412,134 @@ function LeaderboardView() {
         ))}
       </div>
     </>
+  );
+}
+
+
+/** Quest card with glow effects and claim animation */
+function QuestCard({ quest, delay }: { quest: typeof QUESTS[0]; delay: number }) {
+  const [claimed, setClaimed] = useState(false);
+  const [showConfetti, setShowConfetti] = useState(false);
+
+  function handleClaim() {
+    setClaimed(true);
+    setShowConfetti(true);
+    setTimeout(() => setShowConfetti(false), 2000);
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: 20 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ delay }}
+      className={`glass-panel rounded-xl p-6 relative overflow-hidden ${quest.claimable && !claimed ? 'border-l-4 border-l-secondary' : !quest.claimable ? 'opacity-60' : 'border-l-4 border-l-tertiary'}`}
+    >
+      {/* Glow effect for claimable quests */}
+      {quest.claimable && !claimed && (
+        <motion.div
+          className="absolute inset-0 pointer-events-none"
+          animate={{ boxShadow: ['inset 0 0 0px rgba(240,193,44,0)', 'inset 0 0 20px rgba(240,193,44,0.1)', 'inset 0 0 0px rgba(240,193,44,0)'] }}
+          transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+        />
+      )}
+
+      <div className="flex justify-between items-start mb-4 relative z-10">
+        <div className="flex items-center gap-3">
+          <div className={`w-10 h-10 ${quest.claimable ? 'bg-secondary/20' : 'bg-surface-variant'} flex items-center justify-center rounded-lg`}>
+            <motion.span
+              className={`material-symbols-outlined ${quest.claimable ? 'text-secondary' : 'text-outline'}`}
+              style={quest.claimable ? { fontVariationSettings: "'FILL' 1" } : {}}
+              animate={quest.claimable && !claimed ? { filter: ['drop-shadow(0 0 2px rgba(240,193,44,0.3))', 'drop-shadow(0 0 8px rgba(240,193,44,0.7))', 'drop-shadow(0 0 2px rgba(240,193,44,0.3))'] } : {}}
+              transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+            >{quest.icon}</motion.span>
+          </div>
+          <div>
+            <p className="text-[18px] leading-[26px] font-semibold text-on-surface">{quest.title}</p>
+            <p className="text-[12px] tracking-[0.05em] font-bold text-on-surface-variant">{quest.subtitle}</p>
+          </div>
+        </div>
+      </div>
+      <div className="mb-4 relative z-10">
+        <div className="flex justify-between text-[12px] tracking-[0.05em] font-bold mb-2">
+          <span>Progress</span>
+          <span className={quest.claimable ? 'text-secondary' : 'text-on-surface-variant'}>{quest.progress} / {quest.total}</span>
+        </div>
+        <div className="h-2 w-full bg-surface-variant rounded-full overflow-hidden">
+          <div className={`h-full rounded-full ${quest.claimable ? 'bg-secondary-container' : 'bg-tertiary-container'}`} style={{ width: `${(quest.progress / quest.total) * 100}%` }} />
+        </div>
+      </div>
+      {quest.claimable && !claimed && (
+        <motion.button
+          onClick={handleClaim}
+          whileTap={{ scale: 0.95 }}
+          className="w-full py-2.5 bg-secondary text-on-secondary font-bold rounded-lg hover:opacity-90 transition-opacity text-sm relative z-10 overflow-hidden"
+        >
+          CLAIM REWARD
+        </motion.button>
+      )}
+      {claimed && (
+        <motion.div
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="w-full py-2.5 bg-tertiary/20 text-tertiary font-bold rounded-lg text-sm text-center flex items-center justify-center gap-2"
+        >
+          <span className="material-symbols-outlined text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
+          Claimed! +25 XP
+        </motion.div>
+      )}
+
+      {/* Confetti animation on claim */}
+      <AnimatePresence>
+        {showConfetti && (
+          <>
+            {[...Array(8)].map((_, i) => (
+              <motion.div
+                key={i}
+                className="absolute w-2 h-2 rounded-full z-20"
+                style={{ backgroundColor: i % 2 === 0 ? '#f0c12c' : '#59de9b', left: '50%', top: '50%' }}
+                initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
+                animate={{ x: (Math.random() - 0.5) * 200, y: (Math.random() - 0.5) * 150, opacity: 0, scale: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.8, ease: 'easeOut' }}
+              />
+            ))}
+          </>
+        )}
+      </AnimatePresence>
+    </motion.div>
+  );
+}
+
+/** Locked quest card with live countdown */
+function LockedQuestCard() {
+  const [timeLeft, setTimeLeft] = useState('');
+
+  useEffect(() => {
+    function updateCountdown() {
+      const now = new Date();
+      const tomorrow = new Date(now);
+      tomorrow.setHours(24, 0, 0, 0);
+      const diff = tomorrow.getTime() - now.getTime();
+      const hours = Math.floor(diff / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+      setTimeLeft(`${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`);
+    }
+    updateCountdown();
+    const interval = setInterval(updateCountdown, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <div className="glass-panel rounded-xl p-8 border-dashed border-2 border-outline-variant/30 flex flex-col items-center justify-center text-center">
+      <div className="w-12 h-12 bg-surface-container-high rounded-full flex items-center justify-center mb-4">
+        <span className="material-symbols-outlined text-outline">lock</span>
+      </div>
+      <p className="text-[16px] leading-[24px] text-on-surface-variant">More quests unlock soon</p>
+      <div className="mt-3 flex items-center gap-2 bg-surface-container px-4 py-2 rounded-full border border-outline-variant/20">
+        <span className="material-symbols-outlined text-primary text-[16px]">timer</span>
+        <span className="text-[14px] font-bold text-on-surface font-mono tracking-wider">{timeLeft}</span>
+      </div>
+    </div>
   );
 }

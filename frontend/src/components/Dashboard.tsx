@@ -15,7 +15,9 @@ import {
   X,
   History as HistoryIcon,
   Star,
-  ChevronRight
+  ChevronRight,
+  Share2,
+  ExternalLink
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
@@ -133,6 +135,7 @@ export default function Dashboard() {
   const [selectedVideo, setSelectedVideo] = useState<VideoItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [selectedDialect, setSelectedDialect] = useState<string>('Cantonese');
+  const [showShareModal, setShowShareModal] = useState(false);
 
   useEffect(() => {
     async function loadData() {
@@ -154,6 +157,11 @@ export default function Dashboard() {
             onClose={() => setSelectedVideo(null)} 
           />
         )}
+      </AnimatePresence>
+
+      {/* Share Streak Modal */}
+      <AnimatePresence>
+        {showShareModal && <ShareStreakModal onClose={() => setShowShareModal(false)} />}
       </AnimatePresence>
 
       {/* TopAppBar */}
@@ -279,7 +287,7 @@ export default function Dashboard() {
                     <p className="text-on-surface-variant text-sm mt-1">30-day learning streak! You didn't skip a single beat.</p>
                   </div>
                   {/* Share button */}
-                  <button className="ml-6 flex-shrink-0 bg-orange-500/20 border border-orange-500/30 text-orange-300 px-6 py-2.5 rounded-full font-bold text-sm hover:bg-orange-500/30 transition-all flex items-center gap-2">
+                  <button onClick={() => setShowShareModal(true)} className="ml-6 flex-shrink-0 bg-orange-500/20 border border-orange-500/30 text-orange-300 px-6 py-2.5 rounded-full font-bold text-sm hover:bg-orange-500/30 transition-all flex items-center gap-2">
                     Share <ChevronRight size={16} />
                   </button>
                 </div>
@@ -511,5 +519,130 @@ export default function Dashboard() {
         </div>
       </main>
     </div>
+  );
+}
+
+
+function ShareStreakModal({ onClose }: { onClose: () => void }) {
+  const [shared, setShared] = useState(false);
+  const [selectedPlatform, setSelectedPlatform] = useState<string | null>(null);
+
+  const platforms = [
+    { id: 'linkedin', name: 'LinkedIn', icon: '💼', color: 'bg-blue-600/20 border-blue-500/30 text-blue-400', url: 'https://www.linkedin.com/sharing/share-offsite/?url=' },
+    { id: 'facebook', name: 'Facebook', icon: '📘', color: 'bg-blue-500/20 border-blue-400/30 text-blue-300', url: 'https://www.facebook.com/sharer/sharer.php?u=' },
+    { id: 'x', name: 'X (Twitter)', icon: '𝕏', color: 'bg-white/10 border-white/20 text-white', url: 'https://twitter.com/intent/tweet?text=' },
+  ];
+
+  function handleShare(platform: typeof platforms[0]) {
+    setSelectedPlatform(platform.id);
+    setShared(true);
+    const shareText = encodeURIComponent("🔥 I just hit a 30-day learning streak on LangHub! Preserving my heritage dialect one day at a time. #LangHub #HeritageLanguage #DialectPreservation");
+    const shareUrl = platform.id === 'x'
+      ? `${platform.url}${shareText}`
+      : `${platform.url}${encodeURIComponent('https://langhub.app')}`;
+    setTimeout(() => window.open(shareUrl, '_blank', 'width=600,height=400'), 500);
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+      onClick={onClose}
+    >
+      <motion.div
+        initial={{ scale: 0.9, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        exit={{ scale: 0.9, opacity: 0 }}
+        className="glass-panel rounded-2xl max-w-md w-full border border-white/10 shadow-2xl overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Badge / Certificate */}
+        <div className="bg-gradient-to-br from-primary-container/20 via-surface to-secondary/10 p-8 text-center border-b border-white/5">
+          <motion.div
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ type: 'spring', stiffness: 200, delay: 0.2 }}
+            className="w-24 h-24 mx-auto mb-4 rounded-full bg-gradient-to-br from-primary-container to-primary flex items-center justify-center shadow-2xl shadow-primary/30"
+          >
+            <span className="text-5xl">🔥</span>
+          </motion.div>
+          <motion.h3
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+            className="font-headline text-2xl text-on-surface mb-1"
+          >
+            30-Day Streak!
+          </motion.h3>
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.4 }}
+            className="text-on-surface-variant text-sm"
+          >
+            You've earned the <span className="text-primary font-bold">Heritage Keeper</span> badge
+          </motion.p>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.5 }}
+            className="mt-4 inline-flex items-center gap-2 bg-surface-container px-4 py-2 rounded-full border border-outline-variant/20"
+          >
+            <span className="text-[10px] font-bold text-primary uppercase tracking-widest">LangHub Certified</span>
+            <span className="material-symbols-outlined text-primary text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
+          </motion.div>
+        </div>
+
+        {/* Share Options */}
+        <div className="p-6">
+          {!shared ? (
+            <>
+              <p className="text-on-surface-variant text-sm text-center mb-6">Share your achievement with your network!</p>
+              <div className="space-y-3">
+                {platforms.map((platform, idx) => (
+                  <motion.button
+                    key={platform.id}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.4 + idx * 0.1 }}
+                    onClick={() => handleShare(platform)}
+                    className={`w-full flex items-center gap-4 p-4 rounded-xl border ${platform.color} hover:brightness-125 active:scale-[0.98] transition-all`}
+                  >
+                    <span className="text-2xl">{platform.icon}</span>
+                    <span className="font-bold text-sm flex-1 text-left">Share on {platform.name}</span>
+                    <ExternalLink size={16} className="opacity-50" />
+                  </motion.button>
+                ))}
+              </div>
+            </>
+          ) : (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="text-center py-6"
+            >
+              <motion.div
+                animate={{ rotate: [0, 10, -10, 5, 0] }}
+                transition={{ duration: 0.5 }}
+                className="text-5xl mb-4"
+              >
+                🎉
+              </motion.div>
+              <h4 className="font-bold text-on-surface text-lg mb-2">Shared Successfully!</h4>
+              <p className="text-on-surface-variant text-sm">Your achievement is being shared on {platforms.find(p => p.id === selectedPlatform)?.name}.</p>
+            </motion.div>
+          )}
+
+          <button
+            onClick={onClose}
+            className="w-full mt-6 py-3 border border-outline-variant/30 text-on-surface-variant rounded-xl font-bold text-sm hover:bg-white/5 transition-all"
+          >
+            {shared ? 'Done' : 'Maybe Later'}
+          </button>
+        </div>
+      </motion.div>
+    </motion.div>
   );
 }

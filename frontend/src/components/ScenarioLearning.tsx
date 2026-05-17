@@ -24,20 +24,22 @@ import { getStoredScenarioData, type ScenarioData } from '../services/scenarioPa
 import DashboardNavbarLinks from './DashboardNavbarLinks';
 import Sidebar from './Sidebar';
 import { MarkdownRenderer } from './MarkdownRenderer';
+import { fetchEtiquette, type EtiquetteSection as EtiquetteSectionData } from '../services/etiquetteService';
 
 export default function ScenarioLearning() {
   const [scenarioMarkdown, setScenarioMarkdown] = useState<string | null>(null);
   const [scenarioData, setScenarioData] = useState<ScenarioData | null>(null);
   const [generatedDialect, setGeneratedDialect] = useState<string>('Malaysian Heritage Series');
   const [generatedTitle, setGeneratedTitle] = useState<string>('Ordering at the Kopitiam');
+  const [etiquetteData, setEtiquetteData] = useState<EtiquetteSectionData[]>([]);
+  const [etiquetteLoading, setEtiquetteLoading] = useState(false);
 
-  // If a scenario was generated on the Onboarding page, load it
   useEffect(() => {
     try {
       const gen = sessionStorage.getItem('langhub-generated-scenario');
       if (gen) {
         setScenarioMarkdown(gen);
-        sessionStorage.removeItem('langhub-generated-scenario');
+        // Don't remove — keep for etiquette API
       }
       const dialect = sessionStorage.getItem('langhub-generated-dialect');
       if (dialect) {
@@ -49,13 +51,45 @@ export default function ScenarioLearning() {
         setGeneratedTitle(title);
         sessionStorage.removeItem('langhub-generated-scenario-title');
       }
-      // Load parsed scenario data
       const stored = getStoredScenarioData();
       if (stored) {
         setScenarioData(stored);
       }
+
+      // Load Cultural Etiquette from API using quiz context
+      const quizContextStr = sessionStorage.getItem('langhub-quiz-context');
+      if (quizContextStr) {
+        const ctx = JSON.parse(quizContextStr);
+        loadEtiquette(ctx, gen || '');
+      } else if (dialect) {
+        // Fallback: use just the dialect if no full context available
+        loadEtiquette({
+          dialect: dialect,
+          skill_level: 'Beginner',
+          preferred_language: 'English',
+          learning_focus: 'Kopitiam',
+          learning_support: 'Standard Learning',
+        }, gen || '');
+      }
+
+      // Clean up scenario markdown from session after reading
+      if (gen) sessionStorage.removeItem('langhub-generated-scenario');
     } catch (e) {}
   }, []);
+
+  async function loadEtiquette(ctx: any, scenarioText: string) {
+    setEtiquetteLoading(true);
+    const result = await fetchEtiquette({
+      dialect: ctx.dialect,
+      skill_level: ctx.skill_level,
+      preferred_language: ctx.preferred_language,
+      learning_focus: ctx.learning_focus,
+      learning_support_needs: ctx.learning_support,
+      scenario_text: scenarioText,
+    });
+    setEtiquetteData(result.sections);
+    setEtiquetteLoading(false);
+  }
   return (
     <div className="min-h-screen bg-background text-on-surface font-body selection:bg-primary/30 relative">
       <Sidebar />
@@ -73,12 +107,24 @@ export default function ScenarioLearning() {
             animate={{ opacity: 1, y: 0 }}
             className="mb-8"
           >
-            <div className="flex items-center gap-3 mb-2">
-              <span className="bg-tertiary/10 text-tertiary px-3 py-1 rounded-full text-[10px] font-bold border border-tertiary/20 uppercase tracking-widest">Active Scenario</span>
-              <span className="text-on-surface-variant/30">|</span>
-              <span className="text-on-surface-variant text-[10px] uppercase font-bold tracking-widest italic">{generatedDialect}</span>
+            <div className="flex items-start justify-between">
+              <div>
+                <div className="flex items-center gap-3 mb-2">
+                  <span className="bg-tertiary/10 text-tertiary px-3 py-1 rounded-full text-[10px] font-bold border border-tertiary/20 uppercase tracking-widest">Active Scenario</span>
+                  <span className="text-on-surface-variant/30">|</span>
+                  <span className="text-on-surface-variant text-[10px] uppercase font-bold tracking-widest italic">{generatedDialect}</span>
+                </div>
+                <h2 className="font-headline text-4xl md:text-5xl text-on-surface">{scenarioData?.title || generatedTitle}</h2>
+              </div>
+              {/* Scenario Image — top right */}
+              <div className="hidden lg:block w-48 h-32 rounded-xl overflow-hidden shadow-xl border border-white/10 flex-shrink-0 ml-6">
+                <img 
+                  className="w-full h-full object-cover" 
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuDPbpddSaDV35K_IJ0sapXblYlunkIvGPlNRSwVkQMs50mzUxjxzmWzmzXPg372gPUq5XVq5klknmdiIF0amiyLSXKQJoF7Xt40-yqTTf6aQK33lM0QGP5yrRlxu22kgutgdTgh5bxVvhLHy0AZ2GqPyEWTok29OUZafYpcMhSq-_kGvgAwYa8UTBI4uuXYgiXOD3SO7gs830uu4IsyEYSKGwfZnUqxKG5qHwgRZV1_ZNr1d8z4G1KmWxK51U8tIj723WTKdEF3o5dM" 
+                  alt="Scenario scene" 
+                />
+              </div>
             </div>
-            <h2 className="font-headline text-4xl md:text-5xl text-on-surface">{scenarioData?.title || generatedTitle}</h2>
           </motion.header>
 
           {/* Two-Column Grid */}
@@ -91,30 +137,6 @@ export default function ScenarioLearning() {
                     <MarkdownRenderer text={scenarioMarkdown} />
                 </motion.div>
               )}
-              {/* Scenario Image Panel */}
-              <motion.div 
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="group relative glass-panel rounded-2xl overflow-hidden aspect-video shadow-2xl"
-              >
-                <img 
-                  className="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-700" 
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuDPbpddSaDV35K_IJ0sapXblYlunkIvGPlNRSwVkQMs50mzUxjxzmWzmzXPg372gPUq5XVq5klknmdiIF0amiyLSXKQJoF7Xt40-yqTTf6aQK33lM0QGP5yrRlxu22kgutgdTgh5bxVvhLHy0AZ2GqPyEWTok29OUZafYpcMhSq-_kGvgAwYa8UTBI4uuXYgiXOD3SO7gs830uu4IsyEYSKGwfZnUqxKG5qHwgRZV1_ZNr1d8z4G1KmWxK51U8tIj723WTKdEF3o5dM" 
-                  alt="Traditional Kopitiam scene" 
-                />
-                {/* Overlay Controls */}
-                <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-6">
-                  <div className="flex justify-end gap-3">
-                    <ControlBtn icon={<Maximize2 size={18} />} />
-                    <ControlBtn icon={<Download size={18} />} />
-                    <ControlBtn icon={<RefreshCcw size={18} />} />
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Info size={16} className="text-primary fill-primary/20" />
-                    <p className="text-white text-xs font-semibold">Visualizing: Morning Rush at Petaling Street Kopitiam</p>
-                  </div>
-                </div>
-              </motion.div>
 
               {/* Context & Vocabulary Card */}
               <motion.div 
@@ -166,7 +188,7 @@ export default function ScenarioLearning() {
             {/* Right Column */}
             <div className="col-span-12 lg:col-span-5 space-y-8">
 
-              {/* Cultural Etiquette Guide */}
+              {/* Cultural Etiquette Guide — API driven */}
               <motion.div 
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -177,11 +199,34 @@ export default function ScenarioLearning() {
                   <h3 className="font-headline text-2xl text-secondary flex items-center gap-3">
                     <span className="text-xl">🏮</span> Cultural Etiquette
                   </h3>
-                  <Maximize size={18} className="text-on-surface-variant/40 cursor-pointer hover:text-secondary" />
+                  <span className="text-[10px] font-bold text-on-surface-variant bg-surface-container px-2 py-1 rounded-full">{generatedDialect}</span>
                 </div>
                 
                 <div className="space-y-6">
-                  {scenarioData ? (
+                  {etiquetteLoading ? (
+                    <div className="space-y-4">
+                      {[1, 2].map((i) => (
+                        <div key={i} className="animate-pulse space-y-2">
+                          <div className="h-3 bg-surface-container rounded w-1/3" />
+                          <div className="h-12 bg-surface-container rounded-xl" />
+                        </div>
+                      ))}
+                    </div>
+                  ) : etiquetteData.length > 0 ? (
+                    etiquetteData.map((section, idx) => (
+                      <div key={idx} className="space-y-2">
+                        <h4 className="font-bold text-sm text-on-surface uppercase tracking-widest">{section.title}</h4>
+                        <div className="bg-tertiary/5 rounded-xl p-3 border border-tertiary/20">
+                          <p className="text-[8px] font-bold text-tertiary uppercase tracking-widest mb-1">DO</p>
+                          <p className="text-xs text-on-surface-variant leading-relaxed">{section.doText}</p>
+                        </div>
+                        <div className="bg-primary/5 rounded-xl p-3 border border-primary/20">
+                          <p className="text-[8px] font-bold text-primary uppercase tracking-widest mb-1">DON'T</p>
+                          <p className="text-xs text-on-surface-variant leading-relaxed">{section.dontText}</p>
+                        </div>
+                      </div>
+                    ))
+                  ) : scenarioData ? (
                     <>
                       {scenarioData.culturalEtiquette.socialHierarchy && (
                         <div className="space-y-2">
@@ -208,47 +253,31 @@ export default function ScenarioLearning() {
                 </div>
               </motion.div>
 
-              {/* Pronunciation Guide */}
+              {/* Pronunciation Guide — Coming Soon */}
               <motion.div 
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.4 }}
                 className="glass-panel rounded-2xl p-8 border-l-4 border-tertiary"
               >
-                <div className="flex justify-between items-start mb-8">
+                <div className="flex justify-between items-start mb-6">
                   <h3 className="font-headline text-2xl text-tertiary flex items-center gap-3">
                     <span className="text-xl">🔊</span> Pronunciation Guide
                   </h3>
-                  <Maximize size={18} className="text-on-surface-variant/40 cursor-pointer hover:text-tertiary" />
                 </div>
 
-                <div className="space-y-4">
-                  {scenarioData ? (
-                    scenarioData.pronunciationGuide.length > 0 ? (
-                      <>
-                        {scenarioData.pronunciationGuide.map((item, idx) => (
-                          <PronounceItem 
-                            key={idx}
-                            title={item.title} 
-                            sub={item.subtitle} 
-                            phonetics={item.phonetics} 
-                          />
-                        ))}
-                        
-                        {/* AI Status Chip */}
-                        <div className="flex justify-center pt-4">
-                          <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-tertiary/10 border border-tertiary/20">
-                            <span className="w-2 h-2 rounded-full bg-tertiary animate-pulse" />
-                            <span className="text-[10px] font-bold text-tertiary uppercase tracking-widest">AI Feedback Active</span>
-                          </div>
-                        </div>
-                      </>
-                    ) : (
-                      <div className="text-on-surface-variant text-sm">Generate a scenario to see pronunciation guide.</div>
-                    )
-                  ) : (
-                    <div className="text-on-surface-variant text-sm">Generate a scenario to see pronunciation guide.</div>
-                  )}
+                <div className="flex flex-col items-center justify-center py-10 text-center">
+                  <div className="w-16 h-16 rounded-full bg-tertiary/10 border border-tertiary/20 flex items-center justify-center mb-4">
+                    <span className="material-symbols-outlined text-tertiary text-[32px]">construction</span>
+                  </div>
+                  <h4 className="font-bold text-on-surface text-lg mb-2">Coming Soon</h4>
+                  <p className="text-sm text-on-surface-variant max-w-xs">
+                    AI-powered pronunciation feedback with tone analysis is currently in development.
+                  </p>
+                  <div className="flex items-center gap-2 mt-4 px-4 py-2 rounded-full bg-tertiary/10 border border-tertiary/20">
+                    <span className="w-2 h-2 rounded-full bg-tertiary animate-pulse" />
+                    <span className="text-[10px] font-bold text-tertiary uppercase tracking-widest">In Development</span>
+                  </div>
                 </div>
               </motion.div>
 

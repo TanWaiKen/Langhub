@@ -15,6 +15,10 @@ def build_prompt(
     """
     Construct the full prompt string for the dialect learning content generator.
     """
+    # Truncate reference_documents to 50,000 characters max
+    if len(reference_documents) > 50_000:
+        reference_documents = reference_documents[:50_000]
+
     reference_section = (
         f"\n**Reference Materials:** {reference_documents}"
         if reference_documents.strip()

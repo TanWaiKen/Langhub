@@ -5,6 +5,10 @@ export async function generateScenarioText(options: {
   learning_support?: string;
   learning_focus?: string;
   reference_documents?: string;
+  image_payload?: {
+    base64: string;
+    mime_type: 'image/png' | 'image/jpeg';
+  };
 } = {}): Promise<{ result?: string; error?: string }>{
   const endpoint = 'https://hnzzk8x01l.execute-api.us-east-1.amazonaws.com/default/scenario_text';
 
@@ -15,7 +19,8 @@ export async function generateScenarioText(options: {
   if (options.preferred_language) body.preferred_language = options.preferred_language;
   if (options.learning_support) body.learning_support = options.learning_support;
   if (options.learning_focus) body.learning_focus = options.learning_focus;
-  if (options.reference_documents) body.reference_documents = options.reference_documents;
+  if (options.reference_documents && options.reference_documents.trim()) body.reference_documents = options.reference_documents;
+  if (options.image_payload) body.image_payload = options.image_payload;
 
   try {
     const controller = new AbortController();

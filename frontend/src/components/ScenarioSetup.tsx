@@ -3,14 +3,16 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowRight, Loader2, ChevronDown } from 'lucide-react';
 import Sidebar from './Sidebar';
 import DashboardNavbarLinks from './DashboardNavbarLinks';
+import FileUploadZone from './FileUploadZone';
 import { generateScenarioText } from '../services/scenarioTextService';
 import { parseScenarioMarkdown, storeScenarioData } from '../services/scenarioParserService';
+import type { HeritageFileState, FileProcessResult } from '../types/fileUpload';
 
 /**
  * Dialect cards for the bento grid.
@@ -104,6 +106,50 @@ export default function ScenarioSetup() {
   const [learningFocus, setLearningFocus] = useState('Kopitiam');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [heritageFile, setHeritageFile] = useState<HeritageFileState>({
+    uploadState: 'idle',
+    fileName: null,
+    fileSize: null,
+    extractedText: null,
+    imageData: null,
+    error: null,
+  });
+
+  const handleFileProcessed = useCallback((result: FileProcessResult) => {
+    if (result.type === 'pdf' || result.type === 'text') {
+      setHeritageFile({
+        uploadState: 'complete',
+        fileName: result.fileName,
+        fileSize: result.fileSize,
+        extractedText: result.extractedText ?? null,
+        imageData: null,
+        error: null,
+      });
+    } else {
+      setHeritageFile({
+        uploadState: 'complete',
+        fileName: result.fileName,
+        fileSize: result.fileSize,
+        extractedText: null,
+        imageData:
+          result.base64Data && result.mimeType
+            ? { base64: result.base64Data, mimeType: result.mimeType }
+            : null,
+        error: null,
+      });
+    }
+  }, []);
+
+  const handleFileRemoved = useCallback(() => {
+    setHeritageFile({
+      uploadState: 'idle',
+      fileName: null,
+      fileSize: null,
+      extractedText: null,
+      imageData: null,
+      error: null,
+    });
+  }, []);
 
   async function handleGenerate() {
     setLoading(true);
@@ -116,6 +162,12 @@ export default function ScenarioSetup() {
         preferred_language: preferredLanguage,
         learning_support: learningSupport,
         learning_focus: learningFocus,
+        ...(heritageFile.extractedText && heritageFile.extractedText.trim()
+          ? { reference_documents: heritageFile.extractedText }
+          : {}),
+        ...(heritageFile.imageData
+          ? { image_payload: { base64: heritageFile.imageData.base64, mime_type: heritageFile.imageData.mimeType } }
+          : {}),
       });
 
       if (response.error) {
@@ -356,6 +408,18 @@ export default function ScenarioSetup() {
                       onChange={(e) => setLearningFocus(e.target.value)}
                       placeholder="e.g. Kopitiam, Family Gathering, Night Market..."
                       className="w-full bg-surface-dim border-b-2 border-outline-variant focus:border-secondary transition-colors py-3 px-4 outline-none text-on-surface font-body text-base placeholder:text-on-surface-variant/50"
+                    />
+                  </div>
+
+                  {/* Heritage File Upload */}
+                  <div className="mb-10">
+                    <label className="block text-[12px] leading-[16px] tracking-[0.05em] font-bold text-on-surface-variant uppercase mb-4">
+                      Reference (Optional)
+                    </label>
+                    <FileUploadZone
+                      onFileProcessed={handleFileProcessed}
+                      onFileRemoved={handleFileRemoved}
+                      disabled={loading}
                     />
                   </div>
 

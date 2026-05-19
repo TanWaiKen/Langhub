@@ -290,6 +290,15 @@ export default function PodcastPlayer() {
             </AnimatePresence>
           </motion.section>
         )}
+
+        {/* AI Generation Disclaimer */}
+        {result && (
+          <div className="max-w-3xl mx-auto mt-8 mb-4 px-4">
+            <p className="text-[11px] text-on-surface-variant/70 leading-relaxed text-center">
+              ⚠️ AI-generated content may contain inaccuracies. Dialect pronunciations, translations, and cultural context should be verified with native speakers. Content is for educational purposes only.
+            </p>
+          </div>
+        )}
       </main>
     </div>
   );

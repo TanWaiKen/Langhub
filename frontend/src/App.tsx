@@ -17,6 +17,7 @@ import Onboarding from './components/Onboarding';
 import ScenarioLearning from './components/ScenarioLearning';
 import CultureHub from './components/CultureHub';
 import Tutors from './components/Tutors';
+import TutorProfile from './components/TutorProfile';
 import ScenarioQuiz from './components/ScenarioQuiz';
 import ScenarioSetup from './components/ScenarioSetup';
 import Dashboard from './components/Dashboard';
@@ -76,6 +77,7 @@ export default function App() {
           <Route path="/culture" element={<CultureHub />} />
           <Route path="/culture/podcast" element={<PodcastPlayer />} />
           <Route path="/tutors" element={<Tutors />} />
+          <Route path="/tutors/profile/:id" element={<TutorProfile />} />
           <Route path="/tutors/roleplay" element={<RoleplayGame />} />
           <Route path="/streak" element={<Streak />} />
           <Route path="/games" element={<GameSetup />} />

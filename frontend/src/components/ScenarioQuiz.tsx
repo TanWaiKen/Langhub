@@ -535,6 +535,9 @@ export default function ScenarioQuiz() {
                   </div>
                 </button>
               </div>
+              <p className="mt-6 text-[11px] text-on-surface-variant/70 leading-relaxed border-t border-outline-variant/10 pt-4">
+                ⚠️ AI-generated content may contain inaccuracies. Dialect pronunciations, translations, and cultural context should be verified with native speakers. Content is for educational purposes only.
+              </p>
             </motion.div>
           </motion.div>
         )}
@@ -614,17 +617,22 @@ export default function ScenarioQuiz() {
               )}
 
               {/* Footer */}
-              <div className="p-6 border-t border-white/5 flex items-center justify-between">
-                <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">
-                  {quizContext?.dialect} • {quizContext?.learning_focus}
-                </span>
-                <a
-                  href={podcastResult.s3_url}
-                  download
-                  className="flex items-center gap-2 px-4 py-2 bg-surface-container border border-outline-variant/30 rounded-lg text-sm font-bold text-on-surface hover:bg-surface-container-highest transition-all"
-                >
-                  Download
-                </a>
+              <div className="p-6 border-t border-white/5">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">
+                    {quizContext?.dialect} • {quizContext?.learning_focus}
+                  </span>
+                  <a
+                    href={podcastResult.s3_url}
+                    download
+                    className="flex items-center gap-2 px-4 py-2 bg-surface-container border border-outline-variant/30 rounded-lg text-sm font-bold text-on-surface hover:bg-surface-container-highest transition-all"
+                  >
+                    Download
+                  </a>
+                </div>
+                <p className="text-[11px] text-on-surface-variant/70 leading-relaxed">
+                  ⚠️ AI-generated content may contain inaccuracies. Dialect pronunciations, translations, and cultural context should be verified with native speakers. Content is for educational purposes only.
+                </p>
               </div>
             </motion.div>
           </motion.div>

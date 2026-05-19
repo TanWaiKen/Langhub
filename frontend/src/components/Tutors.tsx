@@ -23,40 +23,40 @@ import Sidebar from './Sidebar';
 const TUTORS = [
   {
     id: 1,
-    name: 'Amira Al-Farsi',
+    name: 'Tan Wai Ken',
     rating: 4.9,
     reviews: 128,
-    dialects: 'Levantine Arabic • Archaic Yemeni',
-    description: 'Specializing in preserving the rhythmic nuances of mountain dialects and pre-modern poetic structures.',
+    dialects: 'Cantonese • Hokkien',
+    description: 'Native Cantonese speaker from Ipoh specializing in conversational Cantonese and Hokkien for everyday Malaysian contexts.',
     exp: '8 Years Exp.',
     price: 45,
     tag: 'Authentic',
     tagColor: 'bg-tertiary/10 text-tertiary border-tertiary/20',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuA_tAq-PZW42UEzCnAq4QdwHyTmuTfO3dgJ3rMFtd_vTVPwFjHwlHtTtF3tbsybDlk4DWQ-0JUNKwLx-2OomUy5ZMCnu6uHOXP5Il-k48CHIptHqW5arDYgi6nWgZa8p3BpYgVpFpq2qKM-g7GKyz0g_yXK-CJFQ5eyiQ_GeR_UFE7drOtpqh95xE8FznWoARg3X0BWDZ5CTSVuKfD76v7MBL1tnN_f04XHBMdYzccE9o9U5JDJbri-nDYvsmmxsPYfM6K2StaYDYwc'
+    image: '/tutors/tan-wai-ken.jpg'
   },
   {
     id: 2,
-    name: 'Prof. Chen Wei',
+    name: 'Tsang Da Xin',
     rating: 5.0,
     reviews: 242,
-    dialects: 'Classical Mandarin • Hokkien',
-    description: 'Linguistics professor emeritus focused on the tonal evolution of coastal Chinese dialects and trade language history.',
+    dialects: 'Mandarin • Hakka',
+    description: 'Linguistics professor focused on the tonal evolution of Hakka dialects and classical Mandarin pronunciation.',
     exp: '30 Years Exp.',
     price: 65,
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB2lw7pWMPNGtlF5kZFJZ_xo3Sa6uznr-ghgqlPh8YcpLfGecdy--MSSxzMBWy6puAB-mrbnXGNK2Dxxtj7HurxZHuhMr9B-C5i9dwFkkpRJY0ZpN_U88nUix-BkfaYewN8U09qxoTf4aQcoCpUPHIMUa_DuKo4eyMJRQOyJNGA9Rgoi-M_9MpvpDxRkuKJ9FfPruvl7odCWER53yuP-0K9yZ8V4ruMM6n87js0I-TWdCZpx-neGYvZFuAj7FMnPn0LFh1fpvqIidQw'
+    image: '/tutors/Owen_tsang.png'
   },
   {
     id: 3,
-    name: 'Zahara Mbeki',
+    name: 'Samantha Ker Xin Tee',
     rating: 4.8,
     reviews: 89,
-    dialects: 'isiXhosa • Zulu Colloquial',
-    description: 'Urban anthropologist teaching the intersection of traditional Bantu languages and modern South African slang.',
+    dialects: 'Teochew • Cantonese',
+    description: 'Heritage language advocate teaching Teochew traditions and Cantonese slang used in Penang hawker culture.',
     exp: '5 Years Exp.',
     price: 38,
     tag: 'Trending',
     tagColor: 'bg-secondary/10 text-secondary border-secondary/20',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCDmAevdZA-ELFMFLO3ImZ66GmsdL2As4GV1q_0olwx5szElthEPF8a3IhucH4NpyT5hp-9885vZq6oinOJ5RG0vMNp2QRsWMUYjMRcqDWHLprS--gKb9S2sQjYtuz_r4rsD7CwgMofhhQwWldRveVfJJt1W7_ICg_JHgZBIWkAD4gqaHRwUpKlLvw8TMgtVbRsd7S_JIqTDSTHNeRcpr2dWUTEQBv055EW3bj0O439sh5lTeoa9ngOM7v8Se4U7f1SoA6y4KAayvti'
+    image: '/tutors/Samantha.jpg'
   }
 ];
 
@@ -155,9 +155,9 @@ export default function Tutors() {
               <TutorCard key={tutor.id} tutor={tutor} idx={idx} />
             ))}
             {/* Example extra cards for layout density as per request visuals */}
-            <TutorCard key={4} tutor={{ ...TUTORS[0], id: 4, name: 'Lucas Moretti', dialects: 'Venetian • Medieval Italian', price: 52, image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuACU4c0wyhLyHn6SJcQdpDsySc7Z8SiAggHLsL4iLY0DwJEr0QuT5pamEODZaZdqh_yo5lwadyDgnnZYtELkZVG3jXzWLBjq6T9K2xSNAyz1UhHZ6DkXgrSnap30rhqLDKqBQjMh-a9cChA_YL3K_Ers_tALUl7_C4cau0eCjcp8VtoAhiAPBhlTKdBtU8KJuhZo6UKKDQMxgs0WlafRFYwVXfiwguP3ZHeLekq02dv9IjpuSm6tzGf5WhouGqAspVyqhSASQuA_Vkz' }} idx={3} />
-            <TutorCard key={5} tutor={{ ...TUTORS[1], id: 5, name: 'Sanae Tanaka', dialects: 'Kyoto Dialect (Kyo-kotoba)', price: 58, image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB5wcGSuc3RtJvlvmWvsA5yUIR9RckP94aaQtM4sGuOoGRBhvUpORpfmENqqP6RgqDubOh0mU0CuOG6a_nQM4s47rHvmK51bi84zFoctIw6Hgsx5sLZk0TVQRWbSz93ueNecHPo6V7AHnKJFGyNDCi5RTyvSpKwOsWGNMTWHJdNXBjqmHXVpZ0WUau0diUGA2JZI3jk8DCl0hrsIHQmB-j51HqEvHbgNpiyD16mZ6R96WnMlXHCz9Tt7BzICYZI-0BamYiYbbv_WG-U' }} idx={4} />
-            <TutorCard key={6} tutor={{ ...TUTORS[2], id: 6, name: 'Liam O\'Connor', dialects: 'Scottish Gaelic • Hebridean Dialect', price: 40, image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCnD7ML_BQhAx1NmwhlPboXjXZl_wtMDwbuIxilOVvZHlD4X68k4vMxPzhuRoNw9TWfNidh7p3980QJIb2rhs2aSYr4mqKi-RSTfawwpvhCWR0TeVPGOn0lmQ6264b1bqcK4pSNLd1a_4ym6jevYJYUUREt8CDNmkh2AaLjRYxjzMo15QSewyzDrlJpisSutqDXHGYf0Xs1eninVmbiA8ZQ6Cvcpkih4Gro1-WeG4Gzd6-czascmGMjJhpsMl1CTVZBKXaFcyuPAGPt' }} idx={5} />
+            <TutorCard key={4} tutor={{ ...TUTORS[0], id: 4, name: 'Lucius Wilbert Tjoa', dialects: 'Hokkien • Teochew', price: 52, image: '/tutors/Lucius_wilbert.jpeg' }} idx={3} />
+            <TutorCard key={5} tutor={{ ...TUTORS[1], id: 5, name: 'JiaLeong Lim', dialects: 'Cantonese • Mandarin', price: 58, image: '/tutors/jia_leong.jpeg' }} idx={4} />
+            <TutorCard key={6} tutor={{ ...TUTORS[2], id: 6, name: 'Amad Arshad', dialects: 'Hakka • Hokkien', price: 40, image: '/tutors/Amad_Arshad.jpeg' }} idx={5} />
           </section>
 
           {/* Community CTA Section */}
@@ -230,12 +230,13 @@ function FilterBtn({ label }: { label: string }) {
 
 function TutorCard({ tutor, idx }: { tutor: any, idx: number, key?: any }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: idx * 0.1 }}
-      className="glass-panel rounded-2xl overflow-hidden group shadow-lg border-white/5 hover:border-primary/20 transition-all duration-300"
-    >
+    <Link to={`/tutors/profile/${tutor.id}`}>
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: idx * 0.1 }}
+        className="glass-panel rounded-2xl overflow-hidden group shadow-lg border-white/5 hover:border-primary/20 transition-all duration-300 cursor-pointer"
+      >
       <div className="relative h-56 overflow-hidden">
         <img
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -265,11 +266,12 @@ function TutorCard({ tutor, idx }: { tutor: any, idx: number, key?: any }) {
             <span className="text-[10px] font-bold uppercase tracking-widest">{tutor.exp}</span>
           </div>
           <div className="text-on-surface font-headline text-2xl font-bold italic">
-            ${tutor.price}<span className="text-xs text-on-surface-variant font-body not-italic font-normal">/hr</span>
+            RM{tutor.price}<span className="text-xs text-on-surface-variant font-body not-italic font-normal">/hr</span>
           </div>
         </div>
         <button className="w-full py-4 bg-primary text-surface font-bold rounded-xl hover:shadow-lg hover:shadow-primary/20 active:scale-[0.98] transition-all">Book Session</button>
       </div>
     </motion.div>
+    </Link>
   );
 }

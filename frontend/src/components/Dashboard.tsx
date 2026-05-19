@@ -491,7 +491,7 @@ export default function Dashboard() {
                           <span className="text-xs font-bold text-on-surface-variant">{tutor.rating} ({tutor.reviews} reviews)</span>
                         </div>
                       </div>
-                      <span className="text-primary font-headline text-2xl font-bold italic">${tutor.price}<small className="text-[10px] font-body not-italic font-normal text-on-surface-variant">/hr</small></span>
+                      <span className="text-primary font-headline text-2xl font-bold italic">RM{tutor.price}<small className="text-[10px] font-body not-italic font-normal text-on-surface-variant">/hr</small></span>
                     </div>
                     <p className="text-sm text-on-surface-variant mb-8 leading-relaxed font-body line-clamp-2">{tutor.description}</p>
                     <button className="w-full bg-surface-container-highest hover:bg-primary-container hover:text-on-primary-container py-4 rounded-xl font-bold text-[10px] uppercase tracking-widest transition-all border border-outline-variant/20 shadow-lg">Book Session</button>

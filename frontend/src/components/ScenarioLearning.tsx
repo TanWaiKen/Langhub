@@ -393,6 +393,9 @@ export default function ScenarioLearning() {
                 </div>
               </button>
             </div>
+            <p className="mt-6 text-[11px] text-on-surface-variant/70 leading-relaxed border-t border-outline-variant/10 pt-4">
+              ⚠️ AI-generated content may contain inaccuracies. Dialect pronunciations, translations, and cultural context should be verified with native speakers. Content is for educational purposes only.
+            </p>
           </div>
         </div>
       )}

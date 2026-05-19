@@ -405,10 +405,14 @@ export default function ScenarioSetup() {
                     <input
                       type="text"
                       value={learningFocus}
-                      onChange={(e) => setLearningFocus(e.target.value)}
+                      onChange={(e) => setLearningFocus(e.target.value.slice(0, 100))}
+                      maxLength={100}
                       placeholder="e.g. Kopitiam, Family Gathering, Night Market..."
                       className="w-full bg-surface-dim border-b-2 border-outline-variant focus:border-secondary transition-colors py-3 px-4 outline-none text-on-surface font-body text-base placeholder:text-on-surface-variant/50"
                     />
+                    <p className={`mt-2 text-xs ${learningFocus.length >= 90 ? 'text-red-400' : 'text-on-surface-variant/60'}`}>
+                      {learningFocus.length}/100 characters {learningFocus.length >= 90 && '— approaching limit'}
+                    </p>
                   </div>
 
                   {/* Heritage File Upload */}

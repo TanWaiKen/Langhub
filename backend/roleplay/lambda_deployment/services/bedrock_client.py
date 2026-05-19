@@ -15,6 +15,7 @@ from config.settings import (
     AWS_SECRET_ACCESS_KEY,
     AWS_REGION,
     BEDROCK_MODEL_ID,
+    GUARDRAIL_ID,
     MAX_TOKENS,
     TEMPERATURE,
 )
@@ -89,12 +90,17 @@ def invoke_bedrock(
     }
 
     try:
-        response = client.invoke_model(
-            modelId=BEDROCK_MODEL_ID,
-            body=json.dumps(body),
-            contentType="application/json",
-            accept="application/json",
-        )
+        invoke_kwargs = {
+            "modelId": BEDROCK_MODEL_ID,
+            "body": json.dumps(body),
+            "contentType": "application/json",
+            "accept": "application/json",
+        }
+        if GUARDRAIL_ID:
+            invoke_kwargs["guardrailIdentifier"] = GUARDRAIL_ID
+            invoke_kwargs["guardrailVersion"] = "1"
+
+        response = client.invoke_model(**invoke_kwargs)
         result = json.loads(response["body"].read())
         return result["output"]["message"]["content"][0]["text"]
     except Exception as exc:

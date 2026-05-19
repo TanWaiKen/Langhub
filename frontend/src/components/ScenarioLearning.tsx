@@ -27,6 +27,7 @@ import { MarkdownRenderer } from './MarkdownRenderer';
 import { fetchEtiquette, type EtiquetteSection as EtiquetteSectionData } from '../services/etiquetteService';
 import { createPodcast } from '../services/podcastService';
 import { recordActivity } from '../services/progressService';
+import ScenarioQaChat from './ScenarioQaChat';
 
 export default function ScenarioLearning() {
   const [scenarioMarkdown, setScenarioMarkdown] = useState<string | null>(null);
@@ -327,6 +328,11 @@ export default function ScenarioLearning() {
                   Generate Podcast / Video
                 </button>
               </motion.div>
+
+              {/* Ask a Question — QA Chat */}
+              {scenarioMarkdown && (
+                <ScenarioQaChat scenarioContext={scenarioMarkdown} />
+              )}
 
               {/* Next Step Action */}
               <motion.div

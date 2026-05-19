@@ -11,6 +11,7 @@ def build_system_prompt(
     scenario_context: str,
     mission_objective: str,
     mission_key_phrases: list[str],
+    textbook_knowledge: str | None = None,
 ) -> str:
     """
     Construct a system prompt instructing the model to role-play the character,
@@ -22,13 +23,25 @@ def build_system_prompt(
         scenario_context: The setting and situation for the roleplay.
         mission_objective: The user's conversational goal.
         mission_key_phrases: Key phrases that indicate mission progress.
+        textbook_knowledge: Optional retrieved textbook passages to prepend
+            as a <textbook_knowledge> block before the character persona.
 
     Returns:
         A formatted system prompt string for Bedrock.
     """
     key_phrases_str = ", ".join(mission_key_phrases)
 
+    # Build the knowledge block prefix if passages were retrieved
+    knowledge_block = ""
+    if textbook_knowledge:
+        knowledge_block = (
+            f"<textbook_knowledge>\n"
+            f"{textbook_knowledge}\n"
+            f"</textbook_knowledge>\n\n"
+        )
+
     prompt = (
+        f"{knowledge_block}"
         f"You are role-playing as the following character:\n"
         f"{character_persona}\n\n"
         f"Scenario:\n"

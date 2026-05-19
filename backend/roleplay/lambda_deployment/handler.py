@@ -26,6 +26,7 @@ import logging
 
 from services.bedrock_client import invoke_bedrock
 from services.prompt_builder import build_system_prompt, evaluate_mission
+from services.knowledge_base_retriever import retrieve_passages
 from config.settings import MAX_TOKENS, TEMPERATURE
 
 logger = logging.getLogger()
@@ -160,12 +161,23 @@ def lambda_handler(event: dict, context) -> dict:
         mission_objective,
     )
 
+    # Retrieve relevant textbook passages using the last user message as query
+    last_user_content = ""
+    for msg in reversed(messages):
+        if msg["role"] == "user":
+            last_user_content = msg["content"]
+            break
+
+    passages = retrieve_passages(last_user_content) if last_user_content else []
+    textbook_knowledge = "\n".join(passages) if passages else None
+
     # Build system prompt
     system_prompt = build_system_prompt(
         character_persona=character_persona,
         scenario_context=scenario_context,
         mission_objective=mission_objective,
         mission_key_phrases=mission_key_phrases,
+        textbook_knowledge=textbook_knowledge,
     )
 
     # Invoke Bedrock for AI character response

@@ -14,5 +14,9 @@ AWS_REGION = os.getenv("AWS_REGION", "us-east-1")
 
 BEDROCK_MODEL_ID = os.getenv("BEDROCK_MODEL_ID", "amazon.nova-pro-v1:0")
 
+GUARDRAIL_ID = os.getenv("GUARDRAIL_ID")
+
 MAX_TOKENS = int(os.getenv("MAX_TOKENS", "512"))
 TEMPERATURE = float(os.getenv("TEMPERATURE", "0.7"))
+
+KNOWLEDGE_BASE_ID = os.getenv("KNOWLEDGE_BASE_ID", "")

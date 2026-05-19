@@ -137,7 +137,7 @@ export default function Tutors() {
                     </div>
                     <p className="text-[10px] font-bold uppercase tracking-widest text-primary mb-3">Cantonese • Voice-Driven • Gamified</p>
                     <p className="text-sm text-on-surface-variant font-body leading-relaxed max-w-2xl">
-                      Practice spoken Cantonese with an AI Cafe Waiter. Complete real-world missions like ordering food and drinks — no booking required, available 24/7.
+                      Practice spoken Cantonese with an AI Koptiam Uncle (Cafe Waiter). Complete real-world missions like ordering food and drinks — no booking required, available 24/7.
                     </p>
                   </div>
                   <div className="flex-shrink-0 flex items-center gap-2 text-primary group-hover:translate-x-1 transition-transform">

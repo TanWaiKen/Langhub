@@ -13,8 +13,10 @@ import pytest
 # Add lambda_deployment to path so imports work as they do in Lambda
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "lambda_deployment"))
 
-# Mock boto3 before importing handler (boto3 not installed in test env)
+# Mock boto3 and botocore before importing handler (not installed in test env)
 sys.modules["boto3"] = MagicMock()
+sys.modules["botocore"] = MagicMock()
+sys.modules["botocore.config"] = MagicMock()
 
 from handler import lambda_handler, _validate, _parse_event, _cors_headers
 

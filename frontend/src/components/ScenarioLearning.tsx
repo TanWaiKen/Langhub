@@ -26,6 +26,7 @@ import Sidebar from './Sidebar';
 import { MarkdownRenderer } from './MarkdownRenderer';
 import { fetchEtiquette, type EtiquetteSection as EtiquetteSectionData } from '../services/etiquetteService';
 import { createPodcast } from '../services/podcastService';
+import { recordActivity } from '../services/progressService';
 
 export default function ScenarioLearning() {
   const [scenarioMarkdown, setScenarioMarkdown] = useState<string | null>(null);
@@ -130,6 +131,8 @@ export default function ScenarioLearning() {
           learning_focus: quizContext.learning_focus || 'Kopitiam culture',
         }),
       );
+      // Record podcast generation progress
+      recordActivity('podcast', quizContext.dialect, quizContext.learning_focus || 'Podcast');
       window.open('/culture/podcast', '_blank');
     } catch (e: any) {
       setPodcastError(e.message || 'Failed to generate content');

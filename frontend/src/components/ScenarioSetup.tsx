@@ -12,6 +12,7 @@ import DashboardNavbarLinks from './DashboardNavbarLinks';
 import FileUploadZone from './FileUploadZone';
 import { generateScenarioText } from '../services/scenarioTextService';
 import { parseScenarioMarkdown, storeScenarioData } from '../services/scenarioParserService';
+import { recordActivity } from '../services/progressService';
 import type { HeritageFileState, FileProcessResult } from '../types/fileUpload';
 
 /**
@@ -214,6 +215,9 @@ export default function ScenarioSetup() {
 
         const parsed = parseScenarioMarkdown(response.result);
         storeScenarioData(parsed);
+
+        // Record progress
+        recordActivity('scenario', dialect, learningFocus);
 
         navigate('/scenario');
       }

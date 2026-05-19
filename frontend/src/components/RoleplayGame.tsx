@@ -4,6 +4,7 @@ import { useTranscribeStreaming } from '../hooks/useTranscribeStreaming';
 import { SCENARIOS, type Message, type ScenarioConfig } from '../data/roleplayScenarios';
 import { sendRoleplayMessage } from '../services/roleplayService';
 import { synthesizeSpeech } from '../services/pollyService';
+import { recordActivity } from '../services/progressService';
 import { MessageQueue } from '../utils/messageQueue';
 import Sidebar from './Sidebar';
 import DashboardNavbarLinks from './DashboardNavbarLinks';
@@ -215,6 +216,9 @@ export default function RoleplayGame() {
           // Check mission completion
           if (response.missionComplete && missionStatus !== 'completed') {
             setMissionStatus('completed');
+
+            // Record roleplay progress
+            recordActivity('roleplay', 'Cantonese', 'Cafe Ordering');
 
             // Add congratulations system message
             const congratsMessage: Message = {

@@ -20,6 +20,7 @@ import DashboardNavbarLinks from './DashboardNavbarLinks';
 import Sidebar from './Sidebar';
 import { getQuizContext, generateQuizQuestions, type QuizQuestion, type QuizContext } from '../services/quizService';
 import { createPodcast, type CreatePodcastSuccess, type ScriptSegment } from '../services/podcastService';
+import { recordActivity } from '../services/progressService';
 
 export default function ScenarioQuiz() {
   const [quizContext, setQuizContext] = useState<QuizContext | null>(null);
@@ -85,6 +86,11 @@ export default function ScenarioQuiz() {
       setIsAnswered(false);
     } else {
       setQuizComplete(true);
+      // Record quiz completion with score
+      if (quizContext) {
+        const finalScore = Math.round(((score + (selectedOption === questions[currentIndex]?.correctAnswer ? 1 : 0)) / questions.length) * 100);
+        recordActivity('quiz', quizContext.dialect, quizContext.learning_focus || 'Quiz', finalScore);
+      }
     }
   }
 

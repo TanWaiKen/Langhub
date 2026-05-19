@@ -21,6 +21,7 @@ import Sidebar from './Sidebar';
 import DashboardNavbarLinks from './DashboardNavbarLinks';
 import type { DialectVideos, VideoItem } from '../services/videoService';
 import { fetchVideos } from '../services/videoService';
+import { getDashboardStats, type DashboardStats } from '../services/progressService';
 
 function VideoModal({ video, onClose }: { video: VideoItem, onClose: () => void }) {
   return (
@@ -132,6 +133,12 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [selectedDialect, setSelectedDialect] = useState<string>('Cantonese');
   const [showShareModal, setShowShareModal] = useState(false);
+  const [stats, setStats] = useState<DashboardStats>(getDashboardStats());
+
+  useEffect(() => {
+    // Refresh stats when dashboard mounts (picks up any new activity)
+    setStats(getDashboardStats());
+  }, []);
 
   useEffect(() => {
     async function loadData() {
@@ -211,33 +218,70 @@ export default function Dashboard() {
                   {/* Left: Title + Description + Session Cards */}
                   <div className="flex-1 mr-8">
                     <h3 className="font-headline text-3xl text-on-surface mb-2">Your Learning Track</h3>
-                    <p className="text-on-surface-variant font-body mb-8">Continuing your journey through the Southern Min dialects.</p>
+                    <p className="text-on-surface-variant font-body mb-8">
+                      {stats.totalActivities === 0
+                        ? 'Start your journey through Malaysian Chinese dialects.'
+                        : `Continuing your journey through ${stats.selectedDialect} dialects.`}
+                    </p>
 
                     {/* Session Cards — horizontal */}
                     <div className="flex gap-4">
                       {/* Completed Session */}
-                      <div className="bg-surface-container border border-outline-variant/20 rounded-xl px-5 py-4 flex-1">
-                        <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest block mb-2">Completed</span>
-                        <div className="flex items-center gap-3">
-                          <div className="w-6 h-6 rounded-full bg-tertiary/20 flex items-center justify-center flex-shrink-0">
-                            <svg className="w-3.5 h-3.5 text-tertiary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                            </svg>
+                      {(() => {
+                        const completed = stats.learningPath.filter(p => p.status === 'completed');
+                        const lastCompleted = completed[completed.length - 1];
+                        return lastCompleted ? (
+                          <div className="bg-surface-container border border-outline-variant/20 rounded-xl px-5 py-4 flex-1">
+                            <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest block mb-2">Completed</span>
+                            <div className="flex items-center gap-3">
+                              <div className="w-6 h-6 rounded-full bg-tertiary/20 flex items-center justify-center flex-shrink-0">
+                                <svg className="w-3.5 h-3.5 text-tertiary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                </svg>
+                              </div>
+                              <span className="font-bold text-on-surface text-sm">{lastCompleted.title}</span>
+                            </div>
                           </div>
-                          <span className="font-bold text-on-surface text-sm">Kopitiam Basics</span>
-                        </div>
-                      </div>
+                        ) : (
+                          <div className="bg-surface-container border border-outline-variant/20 rounded-xl px-5 py-4 flex-1">
+                            <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest block mb-2">Get Started</span>
+                            <div className="flex items-center gap-3">
+                              <div className="w-6 h-6 rounded-full border-2 border-outline-variant flex items-center justify-center flex-shrink-0">
+                                <div className="w-2.5 h-2.5 rounded-full bg-outline-variant" />
+                              </div>
+                              <span className="font-bold text-on-surface text-sm">No sessions yet</span>
+                            </div>
+                          </div>
+                        );
+                      })()}
 
                       {/* Next Session */}
-                      <div className="bg-surface-container border border-primary-container/30 rounded-xl px-5 py-4 flex-1">
-                        <span className="text-[10px] font-bold text-primary uppercase tracking-widest block mb-2">Next Session</span>
-                        <div className="flex items-center gap-3">
-                          <div className="w-6 h-6 rounded-full border-2 border-primary-container flex items-center justify-center flex-shrink-0">
-                            <div className="w-2.5 h-2.5 rounded-full bg-primary-container" />
+                      {(() => {
+                        const current = stats.learningPath.find(p => p.status === 'current');
+                        return current ? (
+                          <div className="bg-surface-container border border-primary-container/30 rounded-xl px-5 py-4 flex-1">
+                            <span className="text-[10px] font-bold text-primary uppercase tracking-widest block mb-2">Next Session</span>
+                            <div className="flex items-center gap-3">
+                              <div className="w-6 h-6 rounded-full border-2 border-primary-container flex items-center justify-center flex-shrink-0">
+                                <div className="w-2.5 h-2.5 rounded-full bg-primary-container" />
+                              </div>
+                              <span className="font-bold text-on-surface text-sm">{current.title}</span>
+                            </div>
                           </div>
-                          <span className="font-bold text-on-surface text-sm">Family Gathering</span>
-                        </div>
-                      </div>
+                        ) : (
+                          <div className="bg-surface-container border border-tertiary/30 rounded-xl px-5 py-4 flex-1">
+                            <span className="text-[10px] font-bold text-tertiary uppercase tracking-widest block mb-2">All Complete!</span>
+                            <div className="flex items-center gap-3">
+                              <div className="w-6 h-6 rounded-full bg-tertiary/20 flex items-center justify-center flex-shrink-0">
+                                <svg className="w-3.5 h-3.5 text-tertiary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                                </svg>
+                              </div>
+                              <span className="font-bold text-on-surface text-sm">Path mastered!</span>
+                            </div>
+                          </div>
+                        );
+                      })()}
                     </div>
                   </div>
 
@@ -246,11 +290,11 @@ export default function Dashboard() {
                     <div className="relative w-40 h-40">
                       <svg className="w-full h-full -rotate-90" viewBox="0 0 120 120">
                         <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="12" />
-                        <circle cx="60" cy="60" r="48" fill="none" stroke="#ffb4a5" strokeWidth="12" strokeLinecap="round" strokeDasharray={`${2 * Math.PI * 48}`} strokeDashoffset={`${2 * Math.PI * 48 * (1 - 0.65)}`} className="drop-shadow-[0_0_8px_rgba(255,180,165,0.5)]" />
+                        <circle cx="60" cy="60" r="48" fill="none" stroke="#ffb4a5" strokeWidth="12" strokeLinecap="round" strokeDasharray={`${2 * Math.PI * 48}`} strokeDashoffset={`${2 * Math.PI * 48 * (1 - stats.overallProgress / 100)}`} className="drop-shadow-[0_0_8px_rgba(255,180,165,0.5)]" />
                       </svg>
                       <div className="absolute inset-0 flex flex-col items-center justify-center">
-                        <span className="text-3xl font-bold text-on-surface">65%</span>
-                        <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mt-1">Cantonese</span>
+                        <span className="text-3xl font-bold text-on-surface">{stats.overallProgress}%</span>
+                        <span className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mt-1">{stats.selectedDialect}</span>
                       </div>
                     </div>
                   </div>
@@ -265,28 +309,30 @@ export default function Dashboard() {
                     View My Streak
                   </Link>
                 </div>
-              </div>
 
-              {/* Streak Banner */}
-              <div className="mt-8 relative rounded-2xl overflow-hidden bg-gradient-to-r from-[#1a0a00] via-[#2d1200] to-[#1a0a00] border border-orange-900/30 px-8 py-6">
-                <div className="absolute inset-0 bg-gradient-to-t from-orange-600/10 to-transparent pointer-events-none" />
-                <div className="relative z-10 flex items-center">
-                  {/* Fire emojis left */}
-                  <div className="flex items-end gap-1 mr-5 flex-shrink-0">
-                    <span className="text-3xl leading-none">🔥</span>
-                    <span className="text-4xl leading-none -mb-0.5">🔥</span>
-                    <span className="text-2xl leading-none">🔥</span>
+                {/* Streak Banner */}
+                {stats.streakDays > 0 && (
+                <div className="mt-8 relative rounded-2xl overflow-hidden bg-gradient-to-r from-[#1a0a00] via-[#2d1200] to-[#1a0a00] border border-orange-900/30 px-8 py-6">
+                  <div className="absolute inset-0 bg-gradient-to-t from-orange-600/10 to-transparent pointer-events-none" />
+                  <div className="relative z-10 flex items-center">
+                    {/* Fire emojis left */}
+                    <div className="flex items-end gap-1 mr-5 flex-shrink-0">
+                      <span className="text-3xl leading-none">🔥</span>
+                      <span className="text-4xl leading-none -mb-0.5">🔥</span>
+                      <span className="text-2xl leading-none">🔥</span>
+                    </div>
+                    {/* Text */}
+                    <div className="flex-1">
+                      <h4 className="font-headline text-2xl text-orange-300 font-bold">You're on fire!</h4>
+                      <p className="text-on-surface-variant text-sm mt-1">{stats.streakDays}-day learning streak! Keep it going.</p>
+                    </div>
+                    {/* Share button */}
+                    <button onClick={() => setShowShareModal(true)} className="ml-6 flex-shrink-0 bg-orange-500/20 border border-orange-500/30 text-orange-300 px-6 py-2.5 rounded-full font-bold text-sm hover:bg-orange-500/30 transition-all flex items-center gap-2">
+                      Share <ChevronRight size={16} />
+                    </button>
                   </div>
-                  {/* Text */}
-                  <div className="flex-1">
-                    <h4 className="font-headline text-2xl text-orange-300 font-bold">You're on fire!</h4>
-                    <p className="text-on-surface-variant text-sm mt-1">30-day learning streak! You didn't skip a single beat.</p>
-                  </div>
-                  {/* Share button */}
-                  <button onClick={() => setShowShareModal(true)} className="ml-6 flex-shrink-0 bg-orange-500/20 border border-orange-500/30 text-orange-300 px-6 py-2.5 rounded-full font-bold text-sm hover:bg-orange-500/30 transition-all flex items-center gap-2">
-                    Share <ChevronRight size={16} />
-                  </button>
                 </div>
+                )}
               </div>
             </motion.div>
 
@@ -307,7 +353,7 @@ export default function Dashboard() {
                     </div>
                     <div>
                       <p className="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Quizzes Done</p>
-                      <p className="text-2xl font-bold text-on-surface">24/30</p>
+                      <p className="text-2xl font-bold text-on-surface">{stats.quizzesCompleted}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-4">
@@ -315,8 +361,17 @@ export default function Dashboard() {
                       <span className="material-symbols-outlined text-secondary">translate</span>
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Characters Learned</p>
-                      <p className="text-2xl font-bold text-on-surface">428</p>
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Words Learned</p>
+                      <p className="text-2xl font-bold text-on-surface">{stats.wordsLearned}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+                      <span className="material-symbols-outlined text-primary">bolt</span>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Total XP</p>
+                      <p className="text-2xl font-bold text-on-surface">{stats.xp}</p>
                     </div>
                   </div>
                 </div>
@@ -333,21 +388,32 @@ export default function Dashboard() {
                   <div>
                     <div className="flex justify-between items-center mb-2">
                       <span className="text-sm text-on-surface-variant">Complete 5 Scenarios</span>
-                      <span className="text-sm font-bold text-primary">3/5</span>
+                      <span className="text-sm font-bold text-primary">{Math.min(stats.weeklyScenarios, 5)}/5</span>
                     </div>
                     <div className="w-full h-2 bg-surface-container rounded-full overflow-hidden">
-                      <div className="h-full bg-primary-container rounded-full w-[60%]" />
+                      <div className="h-full bg-primary-container rounded-full transition-all duration-500" style={{ width: `${Math.min((stats.weeklyScenarios / 5) * 100, 100)}%` }} />
                     </div>
                   </div>
 
                   {/* Practice 10 New Words */}
                   <div>
                     <div className="flex justify-between items-center mb-2">
-                      <span className="text-sm text-on-surface-variant">Practice 10 New Words</span>
-                      <span className="text-sm font-bold text-tertiary">7/10</span>
+                      <span className="text-sm text-on-surface-variant">Learn 50 New Words</span>
+                      <span className="text-sm font-bold text-tertiary">{Math.min(stats.weeklyWords, 50)}/50</span>
                     </div>
                     <div className="w-full h-2 bg-surface-container rounded-full overflow-hidden">
-                      <div className="h-full bg-tertiary rounded-full w-[70%]" />
+                      <div className="h-full bg-tertiary rounded-full transition-all duration-500" style={{ width: `${Math.min((stats.weeklyWords / 50) * 100, 100)}%` }} />
+                    </div>
+                  </div>
+
+                  {/* Activities today */}
+                  <div>
+                    <div className="flex justify-between items-center mb-2">
+                      <span className="text-sm text-on-surface-variant">3 Activities Today</span>
+                      <span className="text-sm font-bold text-secondary">{Math.min(stats.todayActivities, 3)}/3</span>
+                    </div>
+                    <div className="w-full h-2 bg-surface-container rounded-full overflow-hidden">
+                      <div className="h-full bg-secondary rounded-full transition-all duration-500" style={{ width: `${Math.min((stats.todayActivities / 3) * 100, 100)}%` }} />
                     </div>
                   </div>
                 </div>

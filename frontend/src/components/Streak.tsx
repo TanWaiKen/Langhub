@@ -40,6 +40,83 @@ const PODIUM = [
   { rank: 3, name: 'David Do', xp: '20,000', avatar: 'https://lh3.googleusercontent.com/aida-public/AB6AXuASQkQsruSlZnFNw0o03WISx12XdAYNJ7bPzswbNe6GZBxTIqA4Lh-h1V3p1TDyo6Ly_Npioc23-88Do4vzDZn5f4EvsLDSFCT3kNK4DxtcFsEV47lh8hiIYF1mcQ8zvodZHgo93VNV6YZQNDFjQHywPuqn79cziGJVYWwUYo6UMMRup_ClwMSIcQDOD-ofnfHnOrGar1i9lUnpvBwYkywBgbBZOqieKXCPp5luJumMKxLWBRz3daj-p9r5YxX7cq8xoLofNOBRifBw' },
 ];
 
+interface Award {
+  id: string;
+  title: string;
+  subtitle: string;
+  unlocked: boolean;
+  color: string;
+  borderColor: string;
+  image: string;
+  achievements: string[]; // What user did to earn it (unlocked) or needs to do (locked)
+  unlockedDate?: string;
+}
+
+const AWARDS: Award[] = [
+  {
+    id: 'scholar',
+    title: 'The Scholar',
+    subtitle: 'Level 5 Mastery',
+    unlocked: true,
+    color: 'primary',
+    borderColor: 'border-primary-container',
+    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDQrvNWU4M8whUbxyJZJJPat5AGs4avnnX_aCZ45qAjFRaw3CwxCe2IMy3RXKJCvAHER3RJQKWFyI6zvyySTulVM0y6YQH9DLwosKiarXHloHjPaniDVcgnYrc7DMAySXVnGgbiodt8njDoed9wKclM8PU02G9Uce26ZxwalRY2JIsRDGfaDRuCtFEgPa8BHq1NbImcQFQsj7LGCwpYJ0SvvOOrBAm4uNjpJMU6Tob3RR2VispRnoJ4xLtR_5eGNa3QHm6665MXGthf',
+    achievements: [
+      'Completed 5 scenario lessons',
+      'Scored 80%+ on 3 quizzes',
+      'Learned 100+ vocabulary words',
+      'Finished Kopitiam & Family Gathering paths',
+    ],
+    unlockedDate: 'May 12, 2026',
+  },
+  {
+    id: 'artisan',
+    title: 'The Artisan',
+    subtitle: '30 Perfect Days',
+    unlocked: true,
+    color: 'secondary',
+    borderColor: 'border-secondary',
+    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuD-oNg9WHC4gKDHhMA5MmM80XurEu9W43d4RC3bZsImWqhu7d3ihpgc90bNKuELyHzRszT_i97W4_boETuciBcs3wS6Uhpf29N411yVccnr0oESEFY5IBkC8Gu6bDG90Bi1_sPO8RkcWS71ZNQxxErGXAHNZ5EZ1HLsVQwyvyFtJPO0QBMUjaUuBbYqijzeOQu5HBW_iWiTE90m0KXJv_nv4oiLwuVpV-hn-CnDkd5vWTALNwXovR3IfCYBfap1XspBT0xs5oQDGh-O',
+    achievements: [
+      'Maintained a 30-day learning streak',
+      'Completed at least 1 activity every day',
+      'Earned 500+ XP in a single week',
+      'Never missed a daily quest for 30 days',
+    ],
+    unlockedDate: 'May 16, 2026',
+  },
+  {
+    id: 'performer',
+    title: 'The Performer',
+    subtitle: 'Speak 1000 Words',
+    unlocked: false,
+    color: 'tertiary',
+    borderColor: 'border-on-surface-variant/20',
+    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAO43MiRm6McWi47-aoe_5V9nuRbwOT2dgAwpJn_e4F0gTGUJqwXZQae-Wh7-WUUrXrR7wKZPEJj6d0tlIt8KHvpZzXm4XjXo7KxB3tEBzS_tcDlztI9UR_uEVIRNG1yi6NnSkCVDNClJF5GFdi-IhRW8fkS-MPjDJAP40x8b41jCzPPJnEd0pqucA5HkSMbIw6aI-yV7B-bNZnQ_92CLGUyHHzIRxOvxkEFMN3waQrie6tbaV0ERixN-zGsKkTtVJZPKrpf9bFFOWg',
+    achievements: [
+      'Complete 10 roleplay conversations',
+      'Speak 1,000 words in Cantonese via voice input',
+      'Achieve "fluent" rating in 5 roleplay sessions',
+      'Complete all Cafe Ordering missions',
+    ],
+  },
+  {
+    id: 'sage',
+    title: 'The Sage',
+    subtitle: 'Complete 365 Days',
+    unlocked: false,
+    color: 'primary-container',
+    borderColor: 'border-on-surface-variant/20',
+    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCNS8ATw3229J1gPf8LhtpGF94THf39Y7l-M03Th6ZEs_Nqp6AK_kwfq8UucRhCCybOCFA9sDxfYqmnMCs41POFWwdmRubJJQEYOfJl3K7TuvhYV58diNKKnZWWu2ieB-1is3lRrxA4BkjKYlfLcmGer9jq-M5IGN7Vew9gLmXwFxpeX1iN9iUooIdvo8ZPH-8XhH4Jk0-IKSB5kYyXgFto6PtJ6fHf7NDtHTYzX_kj0cVgLZJFOoPQfuzlyx8xJvnGkhbWdxZOU4we',
+    achievements: [
+      'Maintain a 365-day learning streak',
+      'Complete all 8 learning path stages',
+      'Earn 10,000+ total XP',
+      'Generate 50+ podcasts or videos',
+    ],
+  },
+];
+
 export default function Streak() {
   const [activeTab, setActiveTab] = useState<'streak' | 'leaderboard'>('streak');
 
@@ -248,79 +325,137 @@ function StreakView() {
           <span className="bg-surface-container px-3 py-1 rounded-full text-[10px] text-on-surface-variant border border-white/5 font-bold uppercase tracking-widest">2 / 12 UNLOCKED</span>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-          {/* Award 1: Unlocked */}
-          <div className="flex flex-col items-center gap-4 glass-panel p-6 rounded-2xl border-primary/20 hover:border-primary/40 transition-all cursor-pointer">
-            <div className="relative">
-              <div className="w-28 h-28 rounded-full border-2 border-primary-container p-1.5 bg-surface-container-lowest shadow-2xl">
-                <div className="w-full h-full rounded-full overflow-hidden border border-primary/30">
-                  <img alt="Scholar Badge" className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDQrvNWU4M8whUbxyJZJJPat5AGs4avnnX_aCZ45qAjFRaw3CwxCe2IMy3RXKJCvAHER3RJQKWFyI6zvyySTulVM0y6YQH9DLwosKiarXHloHjPaniDVcgnYrc7DMAySXVnGgbiodt8njDoed9wKclM8PU02G9Uce26ZxwalRY2JIsRDGfaDRuCtFEgPa8BHq1NbImcQFQsj7LGCwpYJ0SvvOOrBAm4uNjpJMU6Tob3RR2VispRnoJ4xLtR_5eGNa3QHm6665MXGthf" />
-                </div>
-              </div>
-              <div className="absolute -bottom-1 -right-1 bg-primary text-on-primary-container rounded-full w-7 h-7 flex items-center justify-center border-4 border-surface-container shadow-lg">
-                <span className="material-symbols-outlined text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>check</span>
-              </div>
-            </div>
-            <div className="text-center">
-              <div className="font-headline text-[18px] text-on-surface">The Scholar</div>
-              <div className="text-[11px] font-bold text-primary uppercase tracking-widest mt-1">Level 5 Mastery</div>
-            </div>
-          </div>
-
-          {/* Award 2: Unlocked */}
-          <div className="flex flex-col items-center gap-4 glass-panel p-6 rounded-2xl border-secondary/20 hover:border-secondary/40 transition-all cursor-pointer">
-            <div className="relative">
-              <div className="w-28 h-28 rounded-full border-2 border-secondary p-1.5 bg-surface-container-lowest shadow-2xl">
-                <div className="w-full h-full rounded-full overflow-hidden border border-secondary/30">
-                  <img alt="Artisan Badge" className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD-oNg9WHC4gKDHhMA5MmM80XurEu9W43d4RC3bZsImWqhu7d3ihpgc90bNKuELyHzRszT_i97W4_boETuciBcs3wS6Uhpf29N411yVccnr0oESEFY5IBkC8Gu6bDG90Bi1_sPO8RkcWS71ZNQxxErGXAHNZ5EZ1HLsVQwyvyFtJPO0QBMUjaUuBbYqijzeOQu5HBW_iWiTE90m0KXJv_nv4oiLwuVpV-hn-CnDkd5vWTALNwXovR3IfCYBfap1XspBT0xs5oQDGh-O" />
-                </div>
-              </div>
-              <div className="absolute -bottom-1 -right-1 bg-secondary text-on-secondary rounded-full w-7 h-7 flex items-center justify-center border-4 border-surface-container shadow-lg">
-                <span className="material-symbols-outlined text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>check</span>
-              </div>
-            </div>
-            <div className="text-center">
-              <div className="font-headline text-[18px] text-on-surface">The Artisan</div>
-              <div className="text-[11px] font-bold text-secondary uppercase tracking-widest mt-1">30 Perfect Days</div>
-            </div>
-          </div>
-
-          {/* Award 3: Locked */}
-          <div className="flex flex-col items-center gap-4 glass-panel p-6 rounded-2xl opacity-40 hover:opacity-60 transition-all cursor-not-allowed">
-            <div className="relative">
-              <div className="w-28 h-28 rounded-full border-2 border-on-surface-variant/20 p-1.5 bg-surface-container-lowest grayscale">
-                <div className="w-full h-full rounded-full overflow-hidden border border-on-surface-variant/10">
-                  <img alt="Performer Badge" className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAO43MiRm6McWi47-aoe_5V9nuRbwOT2dgAwpJn_e4F0gTGUJqwXZQae-Wh7-WUUrXrR7wKZPEJj6d0tlIt8KHvpZzXm4XjXo7KxB3tEBzS_tcDlztI9UR_uEVIRNG1yi6NnSkCVDNClJF5GFdi-IhRW8fkS-MPjDJAP40x8b41jCzPPJnEd0pqucA5HkSMbIw6aI-yV7B-bNZnQ_92CLGUyHHzIRxOvxkEFMN3waQrie6tbaV0ERixN-zGsKkTtVJZPKrpf9bFFOWg" />
-                </div>
-              </div>
-              <div className="absolute -bottom-1 -right-1 bg-surface-container-highest text-on-surface-variant rounded-full w-7 h-7 flex items-center justify-center border-4 border-surface-container">
-                <span className="material-symbols-outlined text-[14px]">lock</span>
-              </div>
-            </div>
-            <div className="text-center">
-              <div className="font-headline text-[18px] text-on-surface-variant">The Performer</div>
-              <div className="text-[10px] font-bold text-on-surface-variant/50 uppercase tracking-widest mt-1">Speak 1000 Words</div>
-            </div>
-          </div>
-
-          {/* Award 4: Locked */}
-          <div className="flex flex-col items-center gap-4 glass-panel p-6 rounded-2xl opacity-40 hover:opacity-60 transition-all cursor-not-allowed">
-            <div className="relative">
-              <div className="w-28 h-28 rounded-full border-2 border-on-surface-variant/20 p-1.5 bg-surface-container-lowest grayscale">
-                <div className="w-full h-full rounded-full overflow-hidden border border-on-surface-variant/10">
-                  <img alt="Sage Badge" className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCNS8ATw3229J1gPf8LhtpGF94THf39Y7l-M03Th6ZEs_Nqp6AK_kwfq8UucRhCCybOCFA9sDxfYqmnMCs41POFWwdmRubJJQEYOfJl3K7TuvhYV58diNKKnZWWu2ieB-1is3lRrxA4BkjKYlfLcmGer9jq-M5IGN7Vew9gLmXwFxpeX1iN9iUooIdvo8ZPH-8XhH4Jk0-IKSB5kYyXgFto6PtJ6fHf7NDtHTYzX_kj0cVgLZJFOoPQfuzlyx8xJvnGkhbWdxZOU4we" />
-                </div>
-              </div>
-              <div className="absolute -bottom-1 -right-1 bg-surface-container-highest text-on-surface-variant rounded-full w-7 h-7 flex items-center justify-center border-4 border-surface-container">
-                <span className="material-symbols-outlined text-[14px]">lock</span>
-              </div>
-            </div>
-            <div className="text-center">
-              <div className="font-headline text-[18px] text-on-surface-variant">The Sage</div>
-              <div className="text-[10px] font-bold text-on-surface-variant/50 uppercase tracking-widest mt-1">Complete 365 Days</div>
-            </div>
-          </div>
+          {AWARDS.map((award) => (
+            <AwardCard key={award.id} award={award} />
+          ))}
         </div>
       </section>
+    </>
+  );
+}
+
+function AwardCard({ award }: { award: Award }) {
+  const [showModal, setShowModal] = useState(false);
+
+  return (
+    <>
+      <div
+        onClick={() => setShowModal(true)}
+        className={`flex flex-col items-center gap-4 glass-panel p-6 rounded-2xl transition-all cursor-pointer ${
+          award.unlocked
+            ? `border-${award.color}/20 hover:border-${award.color}/40 hover:scale-[1.02]`
+            : 'opacity-40 hover:opacity-60'
+        }`}
+      >
+        <div className="relative">
+          <div className={`w-28 h-28 rounded-full ${award.borderColor} border-2 p-1.5 bg-surface-container-lowest shadow-2xl ${!award.unlocked ? 'grayscale' : ''}`}>
+            <div className={`w-full h-full rounded-full overflow-hidden border ${award.unlocked ? `border-${award.color}/30` : 'border-on-surface-variant/10'}`}>
+              <img alt={`${award.title} Badge`} className="w-full h-full object-cover" src={award.image} />
+            </div>
+          </div>
+          <div className={`absolute -bottom-1 -right-1 rounded-full w-7 h-7 flex items-center justify-center border-4 border-surface-container shadow-lg ${
+            award.unlocked
+              ? `bg-${award.color} text-on-${award.color}-container`
+              : 'bg-surface-container-highest text-on-surface-variant'
+          }`}>
+            <span className="material-symbols-outlined text-[14px]" style={award.unlocked ? { fontVariationSettings: "'FILL' 1" } : undefined}>
+              {award.unlocked ? 'check' : 'lock'}
+            </span>
+          </div>
+        </div>
+        <div className="text-center">
+          <div className={`font-headline text-[18px] ${award.unlocked ? 'text-on-surface' : 'text-on-surface-variant'}`}>{award.title}</div>
+          <div className={`text-[11px] font-bold uppercase tracking-widest mt-1 ${
+            award.unlocked ? `text-${award.color}` : 'text-on-surface-variant/50'
+          }`}>{award.subtitle}</div>
+        </div>
+      </div>
+
+      {/* Award Detail Modal */}
+      <AnimatePresence>
+        {showModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+            onClick={() => setShowModal(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="glass-panel rounded-2xl max-w-md w-full border border-white/10 shadow-2xl overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Header with badge */}
+              <div className={`p-8 text-center border-b border-white/5 ${
+                award.unlocked
+                  ? 'bg-gradient-to-br from-primary-container/20 via-surface to-secondary/10'
+                  : 'bg-gradient-to-br from-surface-container to-surface'
+              }`}>
+                <div className={`w-24 h-24 mx-auto mb-4 rounded-full border-2 p-1 ${award.unlocked ? award.borderColor : 'border-on-surface-variant/20'} ${!award.unlocked ? 'grayscale' : ''}`}>
+                  <img src={award.image} alt={award.title} className="w-full h-full rounded-full object-cover" />
+                </div>
+                <h3 className="font-headline text-2xl text-on-surface mb-1">{award.title}</h3>
+                <p className={`text-sm font-bold ${award.unlocked ? `text-${award.color}` : 'text-on-surface-variant'}`}>
+                  {award.subtitle}
+                </p>
+                {award.unlocked && award.unlockedDate && (
+                  <p className="text-xs text-on-surface-variant mt-2">Unlocked on {award.unlockedDate}</p>
+                )}
+              </div>
+
+              {/* Achievement list */}
+              <div className="p-6">
+                <h4 className="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant mb-4">
+                  {award.unlocked ? '✅ What you achieved' : '🎯 Requirements to unlock'}
+                </h4>
+                <ul className="space-y-3">
+                  {award.achievements.map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-3">
+                      <div className={`w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 ${
+                        award.unlocked
+                          ? 'bg-tertiary/20'
+                          : 'bg-surface-container border border-outline-variant/30'
+                      }`}>
+                        {award.unlocked ? (
+                          <svg className="w-3 h-3 text-tertiary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                          </svg>
+                        ) : (
+                          <span className="text-[10px] text-on-surface-variant font-bold">{idx + 1}</span>
+                        )}
+                      </div>
+                      <span className={`text-sm leading-relaxed ${award.unlocked ? 'text-on-surface' : 'text-on-surface-variant'}`}>
+                        {item}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+
+                {!award.unlocked && (
+                  <div className="mt-6 p-4 rounded-xl bg-primary/5 border border-primary/10">
+                    <p className="text-xs text-on-surface-variant text-center">
+                      Keep learning to unlock this award! Complete the requirements above to earn the <span className="font-bold text-primary">{award.title}</span> badge.
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Close button */}
+              <div className="px-6 pb-6">
+                <button
+                  onClick={() => setShowModal(false)}
+                  className="w-full py-3 border border-outline-variant/30 text-on-surface-variant rounded-xl font-bold text-sm hover:bg-white/5 transition-all"
+                >
+                  Close
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

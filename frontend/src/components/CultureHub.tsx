@@ -27,6 +27,7 @@ import Sidebar from './Sidebar';
 import type { DialectVideos, VideoItem } from '../services/videoService';
 import { fetchVideos } from '../services/videoService';
 import { createPodcast } from '../services/podcastService';
+import { recordActivity } from '../services/progressService';
 
 /** Dialect-specific hero content */
 const HERO_CONTENT: Record<string, { title: string; subtitle: string; description: string; image: string; videoUrl: string }> = {
@@ -157,6 +158,8 @@ export default function CultureHub() {
           learning_focus: selectedDialect + ' culture',
         }),
       );
+      // Record podcast generation progress
+      recordActivity('podcast', selectedDialect, selectedDialect + ' culture');
       window.open('/culture/podcast', '_blank');
     } catch (e: any) {
       setPodcastError(e.message || 'Failed to generate content');

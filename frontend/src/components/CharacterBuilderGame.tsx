@@ -25,6 +25,7 @@ import TileGrid from './game/TileGrid';
 import GameCompleteSummary from './game/GameCompleteSummary';
 import { useCharacterBuilderGame } from '../hooks/useCharacterBuilderGame';
 import { generateRounds } from '../services/characterBuilderService';
+import { recordActivity } from '../services/progressService';
 
 export default function CharacterBuilderGame() {
   const { state, dispatch, currentRoundData, totalRounds } = useCharacterBuilderGame();
@@ -150,6 +151,13 @@ export default function CharacterBuilderGame() {
 
     return () => clearTimeout(timeout);
   }, [state.gamePhase, dispatch]);
+
+  // Record progress when game completes
+  useEffect(() => {
+    if (state.gamePhase === 'game-complete') {
+      recordActivity('game', 'Cantonese', 'Character Builder', Math.round((score / (totalRounds * 100)) * 100));
+    }
+  }, [state.gamePhase]);
 
   return (
     <div className="min-h-screen bg-background text-on-surface font-body selection:bg-primary-container/30 relative">

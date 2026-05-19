@@ -80,7 +80,7 @@ export type CreatePodcastResponse = CreatePodcastSuccess | CreatePodcastError;
  */
 export async function createPodcast(
   params: CreatePodcastRequest,
-  timeout = 60_000
+  timeout = 120_000
 ): Promise<CreatePodcastSuccess> {
   if (!params.learning_focus?.trim()) {
     throw new Error("learning_focus is required and cannot be empty.");

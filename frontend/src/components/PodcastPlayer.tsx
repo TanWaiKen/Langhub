@@ -80,7 +80,7 @@ function PlayerWithCaptions({
         {active ? (
           <div className="w-full text-center bg-black/80 backdrop-blur-sm px-4 py-3 rounded-lg border border-white/10 transition-opacity duration-200">
             <span className="text-tertiary font-bold text-xs">{active.speaker}:</span>
-            <p className="text-white text-sm mt-0.5 leading-relaxed">{active.script}</p>
+            <p className="text-white text-sm mt-0.5 leading-relaxed">{active.script_display}</p>
           </div>
         ) : (
           <p className="text-on-surface-variant/40 text-xs italic">
@@ -280,7 +280,7 @@ export default function PodcastPlayer() {
                               {seg.start_time.toFixed(1)}s – {seg.end_time.toFixed(1)}s
                             </span>
                           </p>
-                          <p className="text-sm text-on-surface leading-relaxed">{seg.script}</p>
+                          <p className="text-sm text-on-surface leading-relaxed">{seg.script_display}</p>
                         </div>
                       </div>
                     ))}

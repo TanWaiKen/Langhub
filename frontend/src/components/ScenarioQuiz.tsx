@@ -609,7 +609,7 @@ export default function ScenarioQuiz() {
                           </span>
                         </div>
                         <div className="flex-1">
-                          <p className="text-sm text-on-surface leading-relaxed">{seg.script}</p>
+                          <p className="text-sm text-on-surface leading-relaxed">{seg.script_display}</p>
                           {seg.start_time !== undefined && (
                             <p className="text-[10px] text-on-surface-variant mt-1 opacity-60">
                               {formatTime(seg.start_time)} — {formatTime(seg.end_time)}
@@ -695,7 +695,7 @@ function PlayerWithCaptions({ url, script, isVideo }: { url: string; script: Scr
         >
           <div className="inline-block bg-black/80 backdrop-blur-sm px-4 py-3 rounded-lg border border-white/10">
             <span className="text-tertiary font-bold text-xs">{activeSegment.speaker}:</span>
-            <p className="text-white text-sm mt-0.5 leading-relaxed">{activeSegment.script}</p>
+            <p className="text-white text-sm mt-0.5 leading-relaxed">{activeSegment.script_display}</p>
           </div>
         </div>
       )}

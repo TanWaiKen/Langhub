@@ -44,11 +44,12 @@ export interface CreatePodcastRequest {
 
 /** A single dialogue segment — use this to build subtitles */
 export interface ScriptSegment {
-  segment:    string;  // section label e.g. "Introduction", "Main Discussion"
-  speaker:    string;  // "Host 1" (male) or "Host 2" (female)
-  script:     string;  // the spoken text in the target dialect
-  start_time: number;  // precise start timestamp in seconds
-  end_time:   number;  // precise end timestamp in seconds
+  segment:        string;  // section label e.g. "Introduction", "Main Discussion"
+  speaker:        string;  // "Host 1" (male) or "Host 2" (female)
+  script:         string;  // clean Chinese text (no translation)
+  script_display: string;  // Chinese + English translation e.g. "你好 (Hello)"
+  start_time:     number;  // precise start timestamp in seconds
+  end_time:       number;  // precise end timestamp in seconds
 }
 
 export interface CreatePodcastSuccess {

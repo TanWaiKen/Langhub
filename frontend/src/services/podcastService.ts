@@ -21,10 +21,10 @@
  */
 
 const API_URL_AUDIO =
-  "https://ivwm64zn4i.execute-api.us-east-1.amazonaws.com/default/createPodcast";
+  "https://ti2eym52qe.execute-api.us-east-1.amazonaws.com/default/createPodcast";
 
 const API_URL_VIDEO =
-  "https://gpw70fps07.execute-api.us-east-1.amazonaws.com/default/createVideo";
+  "https://ygeprkqyff.execute-api.us-east-1.amazonaws.com/default/createVideo";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 

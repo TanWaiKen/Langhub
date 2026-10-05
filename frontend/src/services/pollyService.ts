@@ -4,7 +4,7 @@
  * Returns audio as a playable data URL.
  */
 
-const ENDPOINT = 'https://rfleeate3a.execute-api.us-east-1.amazonaws.com/default/polly-tts';
+const ENDPOINT = import.meta.env.VITE_POLLY_TTS_ENDPOINT as string;
 
 // Simple in-memory cache to avoid re-fetching the same audio
 const audioCache = new Map<string, string>();

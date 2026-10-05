@@ -37,7 +37,7 @@ export function getQuizContext(): QuizContext | null {
  * with a reference_documents prompt that instructs the model to produce quiz JSON.
  */
 export async function generateQuizQuestions(context: QuizContext): Promise<{ questions?: QuizQuestion[]; error?: string }> {
-  const endpoint = 'https://hnzzk8x01l.execute-api.us-east-1.amazonaws.com/default/scenario_text';
+  const endpoint = import.meta.env.VITE_SCENARIO_TEXT_ENDPOINT as string;
 
   const quizPrompt = `Generate exactly 5 multiple-choice quiz questions to test the user's knowledge of ${context.dialect} dialect in a "${context.learning_focus}" scenario. The user's skill level is "${context.skill_level}". Each question should test vocabulary, phrases, or cultural knowledge relevant to this dialect and scenario. Each question must have exactly 3 options (A, B, C) with one correct answer. Return ONLY valid JSON in this exact format, no markdown, no extra text:
 [{"id":1,"question":"...","options":[{"id":"A","text":"...","description":"..."},{"id":"B","text":"...","description":"..."},{"id":"C","text":"...","description":"..."}],"correctAnswer":"A","explanation":"..."}]`;

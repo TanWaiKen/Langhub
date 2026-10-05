@@ -63,7 +63,7 @@ def _parse_body(event: dict) -> dict:
 
 def lambda_handler(event, context):
     # Preflight
-    if event.get("httpMethod") == "OPTIONS":
+    if event.get("httpMethod") == "OPTIONS" or event.get("requestContext", {}).get("http", {}).get("method") == "OPTIONS":
         return {"statusCode": 204, "headers": CORS_HEADERS, "body": ""}
 
     body          = _parse_body(event)

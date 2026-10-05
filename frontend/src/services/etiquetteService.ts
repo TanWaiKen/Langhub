@@ -24,7 +24,9 @@ export async function fetchEtiquette(params: {
   learning_support_needs?: string;
   scenario_text?: string;
 }): Promise<EtiquetteResponse> {
-  const endpoint = 'https://xu5nraglng.execute-api.us-east-1.amazonaws.com/default/cultural_etiquette';
+  const endpoint = import.meta.env.VITE_ETIQUETTE_ENDPOINT as string | undefined;
+  // No etiquette backend deployed — the page falls back to the etiquette in the scenario text
+  if (!endpoint) return { sections: [] };
 
   const body: any = {
     dialect: params.dialect,

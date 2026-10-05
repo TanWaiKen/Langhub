@@ -226,3 +226,7 @@ __marimo__/
 .vscode/
 
 .env.local
+
+# Deployment build output (infra/deploy.py)
+infra/.build/
+.env.*.local

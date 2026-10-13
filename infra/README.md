@@ -15,6 +15,7 @@ Requirements: AWS CLI v2 (with a profile that can create IAM roles), Python 3.10
 | `--skip-kb` | Skip fetching/uploading/ingesting the knowledge-base documents |
 | `--skip-frontend` | Backend only |
 | `--stack NAME` | Deploy a second copy (default `langhub`) |
+| `--youtube-api-key KEY` | Enable the Culture Hub video feed (or set `$env:YOUTUBE_API_KEY`). Only needed once per stack — later deploys keep the stored key |
 
 ## What gets deployed
 
@@ -25,6 +26,8 @@ Requirements: AWS CLI v2 (with a profile that can create IAM roles), Python 3.10
 | Roleplay | `backend/roleplay` | Lambda + Nova Pro + knowledge base + guardrail |
 | Scenario Q&A chat | `backend/scenario_qa` | Lambda + knowledge base + Nova Pro + guardrail |
 | Podcast audio / video | `backend/podcast` (`lambda_audio.py`, `lambda_video.py`) | Lambda + Nova Lite + Polly + ffmpeg layer + S3 |
+| Cultural etiquette cards | `backend/cultural_etiquette` | Lambda + Nova Pro |
+| Culture Hub videos (only with a YouTube key) | `backend/videos` | Lambda + YouTube Data API v3, results cached 12 h in S3 |
 | Voice input (roleplay) | browser | Transcribe streaming via Cognito guest credentials |
 | Website | `frontend/` | Amplify Hosting (manual deploy, no Git connection) |
 
@@ -40,12 +43,17 @@ The frontend reads every endpoint from `VITE_*` variables; `deploy.py` writes th
 `frontend/.env.production.local` from the stack outputs. For local development copy those values into
 `frontend/.env.local` (see `frontend/.env.local.example`).
 
+## YouTube API key
+
+Without a key the videos function is not created and the Culture Hub shows built-in sample videos.
+To get one: Google Cloud Console → create a project → APIs & Services → Library → enable
+**YouTube Data API v3** → Credentials → Create credentials → API key, then restrict the key to that API.
+The free quota is 10,000 units/day; an uncached feed request costs 200, hence the S3 cache.
+
 ## Not included
 
-- `cultural_etiquette` and `videos` backends — their source was never committed. The app falls back to the
-  etiquette inside the generated scenario and to built-in sample videos. Set `VITE_ETIQUETTE_ENDPOINT` /
-  `VITE_VIDEOS_ENDPOINT` if they are rebuilt.
 - `backend/quiz_text` — not called by the frontend (quizzes go through `scenario_text`).
+- `backend/podcast/lambda_function.py` — superseded by `lambda_audio.py` / `lambda_video.py`.
 
 ## Tear down
 

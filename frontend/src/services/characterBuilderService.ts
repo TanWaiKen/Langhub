@@ -8,7 +8,7 @@
 
 import { ROUNDS_DATA, type RoundData } from '@/data/characterBuilderRounds';
 
-const ENDPOINT = 'https://hnzzk8x01l.execute-api.us-east-1.amazonaws.com/default/scenario_text';
+const ENDPOINT = import.meta.env.VITE_SCENARIO_TEXT_ENDPOINT as string;
 
 /**
  * The prompt instructs the model to generate 5 rounds of character builder data.

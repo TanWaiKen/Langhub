@@ -3,6 +3,7 @@ import {
   TranscribeStreamingClient,
   StartStreamTranscriptionCommand,
 } from '@aws-sdk/client-transcribe-streaming';
+import { fromCognitoIdentityPool } from '@aws-sdk/credential-provider-cognito-identity';
 
 /**
  * Options for configuring the Transcribe Streaming session.
@@ -78,12 +79,12 @@ export function useTranscribeStreaming(): UseTranscribeStreamingReturn {
       setTranscript('');
       setPartialTranscript('');
 
-      const accessKeyId = import.meta.env.VITE_AWS_ACCESS_KEY_ID;
-      const secretAccessKey = import.meta.env.VITE_AWS_SECRET_ACCESS_KEY;
+      // Temporary guest credentials from a Cognito identity pool, scoped to Transcribe streaming only
+      const identityPoolId = import.meta.env.VITE_COGNITO_IDENTITY_POOL_ID;
       const region = import.meta.env.VITE_AWS_REGION || 'us-east-1';
 
-      if (!accessKeyId || !secretAccessKey) {
-        throw new Error("AWS Credentials not found in .env.local");
+      if (!identityPoolId) {
+        throw new Error("VITE_COGNITO_IDENTITY_POOL_ID is not configured");
       }
 
       // 1. Get microphone
@@ -132,7 +133,7 @@ export function useTranscribeStreaming(): UseTranscribeStreamingReturn {
       // 4. Setup Transcribe client
       const client = new TranscribeStreamingClient({
         region,
-        credentials: { accessKeyId, secretAccessKey },
+        credentials: fromCognitoIdentityPool({ identityPoolId, clientConfig: { region } }),
       });
 
       abortControllerRef.current = new AbortController();

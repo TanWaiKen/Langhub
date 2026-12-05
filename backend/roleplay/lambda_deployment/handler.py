@@ -137,7 +137,7 @@ def lambda_handler(event: dict, context) -> dict:
     logger.info("Event received: %s", json.dumps(event, ensure_ascii=False))
 
     # Handle CORS preflight
-    if event.get("httpMethod") == "OPTIONS":
+    if event.get("httpMethod") == "OPTIONS" or event.get("requestContext", {}).get("http", {}).get("method") == "OPTIONS":
         return _ok({})
 
     params = _parse_event(event)

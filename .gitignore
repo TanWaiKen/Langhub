@@ -226,3 +226,9 @@ __marimo__/
 .vscode/
 
 .env.local
+
+# Deployment build output (infra/deploy.py)
+infra/.build/
+.env.*.local
+# Source clip (72 MB, AV1); deploys use the 720p H.264 copy videoplayback_720p.mp4
+infra/assets/videoplayback.mp4

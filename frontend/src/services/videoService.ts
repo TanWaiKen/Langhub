@@ -162,8 +162,10 @@ const mockVideos: { [key: string]: DialectVideos } = {
 // Fetch videos for a specific dialect from AWS API
 export async function fetchVideos(dialect: string = 'Cantonese', n: number = 5): Promise<DialectVideos | null> {
   try {
-    const apiEndpoint = 'https://qh4nxmr5i3.execute-api.us-east-1.amazonaws.com/prod/videos';
-    
+    const apiEndpoint = import.meta.env.VITE_VIDEOS_ENDPOINT as string | undefined;
+    // No videos backend deployed — use the built-in sample videos
+    if (!apiEndpoint) return mockVideos[dialect.toLowerCase()] || null;
+
     // Create abort controller with 10 second timeout
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 10000);

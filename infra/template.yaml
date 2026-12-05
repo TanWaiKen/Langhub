@@ -1,0 +1,441 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  LangHub - dialect learning backend (Lambda function URLs), Bedrock knowledge base
+  on S3 Vectors, Cognito guest access for Transcribe, and Amplify hosting for the frontend.
+  Deploy with infra/deploy.py, which stages the function code referenced below.
+
+Parameters:
+  YouTubeApiKey:
+    Type: String
+    NoEcho: true
+    Default: ''
+    Description: YouTube Data API v3 key for the Culture Hub video feed. Leave empty to skip the videos function (the app then shows built-in sample videos).
+
+Conditions:
+  HasYouTubeApiKey: !Not [!Equals [!Ref YouTubeApiKey, '']]
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [x86_64]
+    Handler: handler.lambda_handler
+    MemorySize: 256
+    Timeout: 60
+    # Public endpoints with no auth: cap concurrency so a flood of requests can't run up Bedrock costs.
+    # Function URLs are created without a Cors block: the handlers answer OPTIONS and add their own
+    # Access-Control-* headers, and configuring both sends duplicate headers that browsers reject.
+    ReservedConcurrentExecutions: 10
+
+Resources:
+
+  # ---------------------------------------------------------------------------
+  # Storage
+  # ---------------------------------------------------------------------------
+
+  MediaBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireGeneratedPodcasts
+            Status: Enabled
+            Prefix: podcasts/
+            ExpirationInDays: 7
+      CorsConfiguration:
+        CorsRules:
+          - AllowedMethods: [GET, HEAD]
+            AllowedOrigins: ['*']
+            AllowedHeaders: ['*']
+
+  KnowledgeBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  # ---------------------------------------------------------------------------
+  # Knowledge base (textbook passages for roleplay + scenario QA)
+  # ---------------------------------------------------------------------------
+
+  VectorBucket:
+    Type: AWS::S3Vectors::VectorBucket
+    Properties:
+      VectorBucketName: !Sub ${AWS::StackName}-vectors-${AWS::AccountId}
+
+  VectorIndex:
+    Type: AWS::S3Vectors::Index
+    Properties:
+      VectorBucketArn: !GetAtt VectorBucket.VectorBucketArn
+      IndexName: textbooks
+      DataType: float32
+      Dimension: 1024
+      DistanceMetric: cosine
+      MetadataConfiguration:
+        # Bedrock stores chunk text/metadata under these keys; they exceed the filterable-metadata size limit.
+        NonFilterableMetadataKeys: [AMAZON_BEDROCK_TEXT, AMAZON_BEDROCK_METADATA]
+
+  KnowledgeBaseRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: bedrock.amazonaws.com }
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: { aws:SourceAccount: !Ref AWS::AccountId }
+      Policies:
+        - PolicyName: knowledge-base-access
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: bedrock:InvokeModel
+                Resource: !Sub arn:aws:bedrock:${AWS::Region}::foundation-model/amazon.titan-embed-text-v2:0
+              - Effect: Allow
+                Action: [s3:GetObject, s3:ListBucket]
+                Resource:
+                  - !GetAtt KnowledgeBucket.Arn
+                  - !Sub ${KnowledgeBucket.Arn}/*
+              - Effect: Allow
+                Action:
+                  - s3vectors:GetIndex
+                  - s3vectors:PutVectors
+                  - s3vectors:GetVectors
+                  - s3vectors:DeleteVectors
+                  - s3vectors:QueryVectors
+                Resource: !GetAtt VectorIndex.IndexArn
+
+  KnowledgeBase:
+    Type: AWS::Bedrock::KnowledgeBase
+    Properties:
+      Name: !Sub ${AWS::StackName}-textbooks
+      Description: Dialect phrasebooks and Malaysian Chinese culture references
+      RoleArn: !GetAtt KnowledgeBaseRole.Arn
+      KnowledgeBaseConfiguration:
+        Type: VECTOR
+        VectorKnowledgeBaseConfiguration:
+          EmbeddingModelArn: !Sub arn:aws:bedrock:${AWS::Region}::foundation-model/amazon.titan-embed-text-v2:0
+      StorageConfiguration:
+        Type: S3_VECTORS
+        S3VectorsConfiguration:
+          IndexArn: !GetAtt VectorIndex.IndexArn
+
+  KnowledgeDataSource:
+    Type: AWS::Bedrock::DataSource
+    Properties:
+      KnowledgeBaseId: !GetAtt KnowledgeBase.KnowledgeBaseId
+      Name: textbooks
+      DataSourceConfiguration:
+        Type: S3
+        S3Configuration:
+          BucketArn: !GetAtt KnowledgeBucket.Arn
+
+  # ---------------------------------------------------------------------------
+  # Guardrail (roleplay + scenario QA send GUARDRAIL_ID with version "1")
+  # ---------------------------------------------------------------------------
+
+  ContentGuardrail:
+    Type: AWS::Bedrock::Guardrail
+    Properties:
+      Name: !Sub ${AWS::StackName}-content
+      BlockedInputMessaging: Sorry, I can't help with that. Let's get back to practising!
+      BlockedOutputsMessaging: Sorry, I can't respond to that. Let's get back to practising!
+      ContentPolicyConfig:
+        FiltersConfig:
+          - { Type: HATE, InputStrength: MEDIUM, OutputStrength: MEDIUM }
+          - { Type: INSULTS, InputStrength: MEDIUM, OutputStrength: MEDIUM }
+          - { Type: SEXUAL, InputStrength: HIGH, OutputStrength: HIGH }
+          - { Type: VIOLENCE, InputStrength: MEDIUM, OutputStrength: MEDIUM }
+          - { Type: MISCONDUCT, InputStrength: MEDIUM, OutputStrength: MEDIUM }
+
+  ContentGuardrailVersion:
+    Type: AWS::Bedrock::GuardrailVersion
+    Properties:
+      GuardrailIdentifier: !GetAtt ContentGuardrail.GuardrailId
+      Description: Initial version referenced by the Lambdas
+
+  # ---------------------------------------------------------------------------
+  # Lambda functions (code staged into .build/functions by deploy.py)
+  # ---------------------------------------------------------------------------
+
+  ScenarioTextFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .build/functions/scenario_text
+      MemorySize: 512
+      Timeout: 120
+      Environment:
+        Variables:
+          BEDROCK_MODEL_ID: amazon.nova-pro-v1:0
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource: !Sub arn:aws:bedrock:${AWS::Region}::foundation-model/amazon.nova-*
+      FunctionUrlConfig:
+        AuthType: NONE
+
+  PollyTtsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .build/functions/polly_tts
+      Timeout: 30
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: polly:SynthesizeSpeech
+              Resource: '*'
+      FunctionUrlConfig:
+        AuthType: NONE
+
+  RoleplayFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .build/functions/roleplay
+      Environment:
+        Variables:
+          BEDROCK_MODEL_ID: amazon.nova-pro-v1:0
+          KNOWLEDGE_BASE_ID: !GetAtt KnowledgeBase.KnowledgeBaseId
+          GUARDRAIL_ID: !GetAtt ContentGuardrail.GuardrailId
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource: !Sub arn:aws:bedrock:${AWS::Region}::foundation-model/amazon.nova-*
+            - Effect: Allow
+              Action: bedrock:Retrieve
+              Resource: !GetAtt KnowledgeBase.KnowledgeBaseArn
+            - Effect: Allow
+              Action: bedrock:ApplyGuardrail
+              Resource: !GetAtt ContentGuardrail.GuardrailArn
+      FunctionUrlConfig:
+        AuthType: NONE
+
+  ScenarioQaFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .build/functions/scenario_qa
+      Environment:
+        Variables:
+          KNOWLEDGE_BASE_ID: !GetAtt KnowledgeBase.KnowledgeBaseId
+          KB_MODEL_ARN: !Sub arn:aws:bedrock:${AWS::Region}::foundation-model/amazon.nova-pro-v1:0
+          GUARDRAIL_ID: !GetAtt ContentGuardrail.GuardrailId
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource: !Sub arn:aws:bedrock:${AWS::Region}::foundation-model/amazon.nova-*
+            - Effect: Allow
+              Action: bedrock:Retrieve
+              Resource: !GetAtt KnowledgeBase.KnowledgeBaseArn
+            - Effect: Allow
+              Action: bedrock:ApplyGuardrail
+              Resource: !GetAtt ContentGuardrail.GuardrailArn
+      FunctionUrlConfig:
+        AuthType: NONE
+
+  CulturalEtiquetteFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .build/functions/cultural_etiquette
+      Environment:
+        Variables:
+          BEDROCK_MODEL_ID: amazon.nova-pro-v1:0
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource: !Sub arn:aws:bedrock:${AWS::Region}::foundation-model/amazon.nova-*
+      FunctionUrlConfig:
+        AuthType: NONE
+
+  VideosFunction:
+    Type: AWS::Serverless::Function
+    Condition: HasYouTubeApiKey
+    Properties:
+      CodeUri: .build/functions/videos
+      Timeout: 20
+      Environment:
+        Variables:
+          YOUTUBE_API_KEY: !Ref YouTubeApiKey
+          CACHE_BUCKET: !Ref MediaBucket
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: [s3:GetObject, s3:PutObject]
+              Resource: !Sub ${MediaBucket.Arn}/cache/videos/*
+      FunctionUrlConfig:
+        AuthType: NONE
+
+  FfmpegLayer:
+    Type: AWS::Serverless::LayerVersion
+    Properties:
+      Description: Static ffmpeg binary at /opt/bin/ffmpeg for the podcast pipeline
+      ContentUri: .build/ffmpeg-layer.zip
+      CompatibleRuntimes: [python3.12]
+      CompatibleArchitectures: [x86_64]
+
+  PodcastAudioFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .build/functions/podcast
+      Handler: lambda_audio.lambda_handler
+      MemorySize: 2048
+      Timeout: 600
+      ReservedConcurrentExecutions: 5
+      EphemeralStorage: { Size: 2048 }
+      Layers: [!Ref FfmpegLayer]
+      Environment:
+        Variables:
+          S3_BUCKET: !Ref MediaBucket
+          AWS_REGION_NAME: !Ref AWS::Region
+          BEDROCK_MODEL_ID: amazon.nova-lite-v1:0
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource: !Sub arn:aws:bedrock:${AWS::Region}::foundation-model/amazon.nova-*
+            - Effect: Allow
+              Action: polly:SynthesizeSpeech
+              Resource: '*'
+            - Effect: Allow
+              Action: [s3:GetObject, s3:PutObject]
+              Resource: !Sub ${MediaBucket.Arn}/*
+      FunctionUrlConfig:
+        AuthType: NONE
+
+  PodcastVideoFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .build/functions/podcast
+      Handler: lambda_video.lambda_handler
+      MemorySize: 3008
+      Timeout: 900
+      ReservedConcurrentExecutions: 5
+      EphemeralStorage: { Size: 4096 }
+      Layers: [!Ref FfmpegLayer]
+      Environment:
+        Variables:
+          S3_BUCKET: !Ref MediaBucket
+          AWS_REGION_NAME: !Ref AWS::Region
+          BEDROCK_MODEL_ID: amazon.nova-lite-v1:0
+          BACKGROUND_VIDEO_KEY: video/videoplayback.mp4
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource: !Sub arn:aws:bedrock:${AWS::Region}::foundation-model/amazon.nova-*
+            - Effect: Allow
+              Action: polly:SynthesizeSpeech
+              Resource: '*'
+            - Effect: Allow
+              Action: [s3:GetObject, s3:PutObject]
+              Resource: !Sub ${MediaBucket.Arn}/*
+      FunctionUrlConfig:
+        AuthType: NONE
+
+  # ---------------------------------------------------------------------------
+  # Guest (unauthenticated) credentials for browser-side Transcribe streaming
+  # ---------------------------------------------------------------------------
+
+  TranscribeIdentityPool:
+    Type: AWS::Cognito::IdentityPool
+    Properties:
+      IdentityPoolName: !Sub ${AWS::StackName}_transcribe_guests
+      AllowUnauthenticatedIdentities: true
+
+  TranscribeGuestRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Federated: cognito-identity.amazonaws.com }
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals: { cognito-identity.amazonaws.com:aud: !Ref TranscribeIdentityPool }
+              ForAnyValue:StringLike: { cognito-identity.amazonaws.com:amr: unauthenticated }
+      Policies:
+        - PolicyName: transcribe-streaming-only
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - transcribe:StartStreamTranscription
+                  - transcribe:StartStreamTranscriptionWebSocket
+                Resource: '*'
+
+  TranscribeIdentityPoolRoles:
+    Type: AWS::Cognito::IdentityPoolRoleAttachment
+    Properties:
+      IdentityPoolId: !Ref TranscribeIdentityPool
+      Roles:
+        unauthenticated: !GetAtt TranscribeGuestRole.Arn
+
+  # ---------------------------------------------------------------------------
+  # Frontend hosting (built locally and uploaded by deploy.py)
+  # ---------------------------------------------------------------------------
+
+  WebApp:
+    Type: AWS::Amplify::App
+    Properties:
+      Name: !Sub ${AWS::StackName}-web
+      Platform: WEB
+      CustomRules:
+        # Single-page app: send every route without a file extension to index.html.
+        - Source: '</^[^.]+$|\.(?!(css|gif|ico|jpg|jpeg|js|png|txt|svg|woff|woff2|ttf|map|json|webp|mp3|mp4)$)([^.]+$)/>'
+          Target: /index.html
+          Status: '200'
+
+  WebBranch:
+    Type: AWS::Amplify::Branch
+    Properties:
+      AppId: !GetAtt WebApp.AppId
+      BranchName: main
+      Stage: PRODUCTION
+
+Outputs:
+  WebAppId:
+    Value: !GetAtt WebApp.AppId
+  WebUrl:
+    Value: !Sub https://main.${WebApp.DefaultDomain}
+  MediaBucketName:
+    Value: !Ref MediaBucket
+  KnowledgeBucketName:
+    Value: !Ref KnowledgeBucket
+  KnowledgeBaseId:
+    Value: !GetAtt KnowledgeBase.KnowledgeBaseId
+  KnowledgeDataSourceId:
+    Value: !GetAtt KnowledgeDataSource.DataSourceId
+  TranscribeIdentityPoolId:
+    Value: !Ref TranscribeIdentityPool
+  ScenarioTextUrl:
+    Value: !GetAtt ScenarioTextFunctionUrl.FunctionUrl
+  PollyTtsUrl:
+    Value: !GetAtt PollyTtsFunctionUrl.FunctionUrl
+  RoleplayUrl:
+    Value: !GetAtt RoleplayFunctionUrl.FunctionUrl
+  ScenarioQaUrl:
+    Value: !GetAtt ScenarioQaFunctionUrl.FunctionUrl
+  PodcastAudioUrl:
+    Value: !GetAtt PodcastAudioFunctionUrl.FunctionUrl
+  PodcastVideoUrl:
+    Value: !GetAtt PodcastVideoFunctionUrl.FunctionUrl
+  EtiquetteUrl:
+    Value: !GetAtt CulturalEtiquetteFunctionUrl.FunctionUrl
+  VideosUrl:
+    Condition: HasYouTubeApiKey
+    Value: !GetAtt VideosFunctionUrl.FunctionUrl

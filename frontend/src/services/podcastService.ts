@@ -20,11 +20,9 @@
  * ─────────────────────────────────────────────────────────────
  */
 
-const API_URL_AUDIO =
-  "https://ti2eym52qe.execute-api.us-east-1.amazonaws.com/default/createPodcast";
+const API_URL_AUDIO = import.meta.env.VITE_PODCAST_AUDIO_ENDPOINT as string;
 
-const API_URL_VIDEO =
-  "https://ygeprkqyff.execute-api.us-east-1.amazonaws.com/default/createVideo";
+const API_URL_VIDEO = import.meta.env.VITE_PODCAST_VIDEO_ENDPOINT as string;
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 

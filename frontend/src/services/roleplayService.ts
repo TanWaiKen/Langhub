@@ -6,7 +6,7 @@
 
 import type { Message } from '../data/roleplayScenarios';
 
-const ENDPOINT = 'https://yv65hg5ejd.execute-api.us-east-1.amazonaws.com/default/roleplay';
+const ENDPOINT = import.meta.env.VITE_ROLEPLAY_ENDPOINT as string;
 
 /** Request payload sent to the Roleplay Lambda */
 export interface RoleplayRequest {

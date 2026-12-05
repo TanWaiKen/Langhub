@@ -4,8 +4,7 @@
  * receiving knowledge-grounded answers with citations from dialect learning documents.
  */
 
-const ENDPOINT = import.meta.env.VITE_SCENARIO_QA_ENDPOINT as string | undefined
-  ?? 'https://4raxh5dr3c.execute-api.us-east-1.amazonaws.com/default/scenario_qa';
+const ENDPOINT = import.meta.env.VITE_SCENARIO_QA_ENDPOINT as string;
 
 /** Request payload sent to the Scenario QA Lambda */
 export interface ScenarioQaRequest {

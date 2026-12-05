@@ -10,7 +10,7 @@ export async function generateScenarioText(options: {
     mime_type: 'image/png' | 'image/jpeg';
   };
 } = {}): Promise<{ result?: string; error?: string }>{
-  const endpoint = 'https://hnzzk8x01l.execute-api.us-east-1.amazonaws.com/default/scenario_text';
+  const endpoint = import.meta.env.VITE_SCENARIO_TEXT_ENDPOINT as string;
 
   // Build body with provided options
   const body: any = {};
